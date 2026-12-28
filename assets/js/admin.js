@@ -1,0 +1,642 @@
+/* ==========================================================================
+   Diziweb.ai — Admin Control Center JavaScript
+   Full CRUD for Leads, Services, Portfolio, FAQs, Settings + CSV/JSON Backup.
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const AUTH_KEY = 'diziweb_admin_auth';
+  const store = window.DiziwebStore;
+
+  const loginShell = document.getElementById('loginShell');
+  const adminApp = document.getElementById('adminApp');
+  const loginForm = document.getElementById('loginForm');
+  const loginError = document.getElementById('loginError');
+  const sidebar = document.getElementById('sidebar');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const pageTitle = document.getElementById('pageTitle');
+  const modalBackdrop = document.getElementById('modalBackdrop');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+  const toastEl = document.getElementById('toast');
+
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  function formatDate(iso) {
+    try {
+      return new Date(iso).toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+      });
+    } catch {
+      return iso;
+    }
+  }
+
+  function openModal(title, html) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = html;
+    modalBackdrop.classList.add('open');
+  }
+
+  function closeModal() {
+    modalBackdrop.classList.remove('open');
+    modalBody.innerHTML = '';
+  }
+
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  modalBackdrop.addEventListener('click', (e) => {
+    if (e.target === modalBackdrop) closeModal();
+  });
+
+  // Auth Handling
+  function setAuthed(val) {
+    if (val) {
+      sessionStorage.setItem(AUTH_KEY, '1');
+      loginShell.classList.add('hidden');
+      adminApp.classList.remove('hidden');
+      renderAll();
+    } else {
+      sessionStorage.removeItem(AUTH_KEY);
+      adminApp.classList.add('hidden');
+      loginShell.classList.remove('hidden');
+    }
+  }
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const state = store.loadState();
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPassword').value;
+    if (email === state.settings.adminEmail.toLowerCase() && pass === state.settings.adminPassword) {
+      loginError.style.display = 'none';
+      setAuthed(true);
+      showToast('Welcome back to Diziweb.ai Admin!');
+    } else {
+      loginError.textContent = 'Invalid email or password. Use the default credentials shown below.';
+      loginError.style.display = 'block';
+    }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    setAuthed(false);
+    showToast('Signed out safely.');
+  });
+
+  // Tabs Navigation
+  const tabTitles = {
+    overview: 'Dashboard Overview',
+    leads: 'Leads & Contact Form Inbox',
+    services: 'Services Manager',
+    portfolio: 'Solutions & Portfolio Manager',
+    faqs: 'FAQs Manager',
+    settings: 'Site Settings & Backup'
+  };
+
+  function switchTab(tab) {
+    document.querySelectorAll('.side-link').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+    document.querySelectorAll('.tab-panel').forEach((panel) => {
+      panel.classList.toggle('active', panel.id === 'tab-' + tab);
+    });
+    pageTitle.textContent = tabTitles[tab] || 'Dashboard';
+    sidebar.classList.remove('open');
+  }
+
+  document.querySelectorAll('.side-link').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  document.querySelectorAll('[data-jump]').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.jump));
+  });
+  mobileMenuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+
+  // Render All Views
+  function renderAll() {
+    const state = store.loadState();
+    renderOverview(state);
+    renderLeads(state);
+    renderServices(state);
+    renderPortfolio(state);
+    renderFaqs(state);
+    renderSettings(state);
+
+    const newCount = state.leads.filter((l) => l.status === 'New').length;
+    document.getElementById('newLeadsBadge').textContent = newCount;
+    document.getElementById('servicesCount').textContent = state.services.length;
+    document.getElementById('portfolioCount').textContent = state.portfolio.length;
+    document.getElementById('faqsCount').textContent = state.faqs.length;
+  }
+
+  // Overview
+  function renderOverview(state) {
+    const total = state.leads.length;
+    const newLeads = state.leads.filter((l) => l.status === 'New').length;
+    const won = state.leads.filter((l) => l.status === 'Won').length;
+    const conv = total ? Math.round((won / total) * 100) : 0;
+
+    document.getElementById('kpiTotalLeads').textContent = total;
+    document.getElementById('kpiNewLeadsNote').textContent = newLeads + ' new awaiting follow-up';
+    document.getElementById('kpiWonLeads').textContent = won;
+    document.getElementById('kpiConvRate').textContent = conv + '% conversion rate';
+    document.getElementById('kpiServices').textContent = state.services.filter((s) => s.active !== false).length;
+    document.getElementById('kpiPortfolio').textContent = state.portfolio.filter((p) => p.active !== false).length;
+
+    const recent = state.leads.slice(0, 5);
+    document.getElementById('recentLeadsBody').innerHTML = recent.length
+      ? recent.map((l) => `
+        <tr>
+          <td><strong>${esc(l.name)}</strong><br><small style="color:#64748b">${esc(l.email)}</small></td>
+          <td>${esc(l.service)}</td>
+          <td>${esc(l.source)}</td>
+          <td><span class="status-badge status-${esc(l.status)}">${esc(l.status)}</span></td>
+        </tr>`).join('')
+      : '<tr><td colspan="4" style="text-align:center;color:#64748b;">No leads yet.</td></tr>';
+
+    const statuses = [
+      { key: 'New', cls: '' },
+      { key: 'Contacted', cls: 'amber' },
+      { key: 'Proposal', cls: '' },
+      { key: 'Won', cls: 'green' },
+      { key: 'Closed', cls: 'slate' }
+    ];
+    document.getElementById('pipelineBars').innerHTML = statuses.map((st) => {
+      const cnt = state.leads.filter((l) => l.status === st.key).length;
+      const pct = total ? Math.round((cnt / total) * 100) : 0;
+      return `
+        <div class="bar-row">
+          <div class="bar-meta"><span>${st.key}</span><span>${cnt} (${pct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill ${st.cls}" style="width:${pct}%"></div></div>
+        </div>`;
+    }).join('');
+  }
+
+  // Leads Table
+  function renderLeads(state) {
+    const q = (document.getElementById('leadSearch').value || '').toLowerCase();
+    const filter = document.getElementById('leadStatusFilter').value;
+    const rows = state.leads.filter((l) => {
+      const statusOk = filter === 'ALL' || l.status === filter;
+      const textOk = !q || [l.id, l.name, l.email, l.company, l.service, l.message].join(' ').toLowerCase().includes(q);
+      return statusOk && textOk;
+    });
+
+    const tbody = document.getElementById('leadsTableBody');
+    tbody.innerHTML = rows.length ? rows.map((l) => `
+      <tr>
+        <td><code>${esc(l.id)}</code></td>
+        <td>
+          <strong>${esc(l.name)}</strong><br>
+          <small style="color:#64748b">${esc(l.email)}${l.company ? ' · ' + esc(l.company) : ''}</small>
+        </td>
+        <td>${esc(l.service)}<br><small style="color:#059669;font-weight:600">${esc(l.budget)}</small></td>
+        <td>${esc(l.source)}</td>
+        <td>
+          <select class="select" data-lead-status="${esc(l.id)}" style="padding:5px 8px;font-size:0.8rem;">
+            ${['New', 'Contacted', 'Proposal', 'Won', 'Closed'].map((s) =>
+              `<option value="${s}" ${l.status === s ? 'selected' : ''}>${s}</option>`
+            ).join('')}
+          </select>
+        </td>
+        <td style="white-space:nowrap;font-size:0.8rem;color:#64748b;">${formatDate(l.createdAt)}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-outline btn-sm" data-view-lead="${esc(l.id)}">View</button>
+          <button class="btn btn-danger btn-sm" data-del-lead="${esc(l.id)}">Delete</button>
+        </td>
+      </tr>`).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">No matching leads found.</td></tr>';
+
+    tbody.querySelectorAll('[data-lead-status]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const st = store.loadState();
+        const lead = st.leads.find((x) => x.id === sel.dataset.leadStatus);
+        if (lead) {
+          lead.status = sel.value;
+          store.saveState(st);
+          renderAll();
+          showToast(`Lead ${lead.id} updated to ${lead.status}`);
+        }
+      });
+    });
+
+    tbody.querySelectorAll('[data-view-lead]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const st = store.loadState();
+        const l = st.leads.find((x) => x.id === btn.dataset.viewLead);
+        if (!l) return;
+        openModal(`Lead Details — ${l.id}`, `
+          <div style="display:grid;gap:10px;font-size:0.9rem;margin-bottom:16px;">
+            <div><strong>Name:</strong> ${esc(l.name)}</div>
+            <div><strong>Email:</strong> <a href="mailto:${esc(l.email)}" style="color:#2563eb;">${esc(l.email)}</a></div>
+            <div><strong>Company:</strong> ${esc(l.company || '—')}</div>
+            <div><strong>Service:</strong> ${esc(l.service)} (${esc(l.budget)})</div>
+            <div><strong>Source:</strong> ${esc(l.source)} · ${formatDate(l.createdAt)}</div>
+            <div style="padding:12px;border-radius:10px;background:#f4f8ff;"><strong>Message:</strong><br>${esc(l.message)}</div>
+          </div>
+          <form id="leadNoteForm">
+            <div class="field">
+              <label for="leadNotesInput">Internal Admin Notes</label>
+              <textarea id="leadNotesInput" class="textarea">${esc(l.notes)}</textarea>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button type="submit" class="btn btn-primary btn-sm">Save Note</button>
+              <a href="mailto:${esc(l.email)}?subject=Re:%20Your%20Diziweb.ai%20Inquiry" class="btn btn-outline btn-sm">Reply via Email</a>
+            </div>
+          </form>
+        `);
+        document.getElementById('leadNoteForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          l.notes = document.getElementById('leadNotesInput').value.trim();
+          store.saveState(st);
+          closeModal();
+          showToast('Lead notes saved.');
+        });
+      });
+    });
+
+    tbody.querySelectorAll('[data-del-lead]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!confirm('Delete this lead permanently?')) return;
+        const st = store.loadState();
+        st.leads = st.leads.filter((x) => x.id !== btn.dataset.delLead);
+        store.saveState(st);
+        renderAll();
+        showToast('Lead deleted.');
+      });
+    });
+  }
+
+  document.getElementById('leadSearch').addEventListener('input', () => renderLeads(store.loadState()));
+  document.getElementById('leadStatusFilter').addEventListener('change', () => renderLeads(store.loadState()));
+
+  function openAddLeadModal() {
+    openModal('Add Manual Lead', `
+      <form id="addLeadForm">
+        <div class="form-row">
+          <div class="field"><label>Client Name *</label><input name="name" class="input" required /></div>
+          <div class="field"><label>Email *</label><input name="email" type="email" class="input" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Company</label><input name="company" class="input" /></div>
+          <div class="field"><label>Budget</label><input name="budget" class="input" placeholder="₹50K – ₹1L" /></div>
+        </div>
+        <div class="field"><label>Service *</label><input name="service" class="input" value="Web &amp; Mobile Development" required /></div>
+        <div class="field"><label>Inquiry / Notes *</label><textarea name="message" class="textarea" required></textarea></div>
+        <button type="submit" class="btn btn-primary">Save Lead</button>
+      </form>
+    `);
+    document.getElementById('addLeadForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      store.addLead({
+        name: fd.get('name'),
+        email: fd.get('email'),
+        company: fd.get('company'),
+        budget: fd.get('budget'),
+        service: fd.get('service'),
+        message: fd.get('message'),
+        source: 'Manual Entry'
+      });
+      closeModal();
+      renderAll();
+      showToast('New lead added to inbox.');
+    });
+  }
+  document.getElementById('addLeadBtn').addEventListener('click', openAddLeadModal);
+  document.getElementById('quickAddLeadBtn').addEventListener('click', openAddLeadModal);
+
+  // Export Leads CSV
+  function exportLeadsCsv() {
+    const state = store.loadState();
+    const headers = ['ID', 'Name', 'Email', 'Company', 'Service', 'Budget', 'Source', 'Status', 'Message', 'Notes', 'CreatedAt'];
+    const csvRows = [headers.join(',')].concat(state.leads.map((l) =>
+      headers.map((h) => {
+        const key = h === 'CreatedAt' ? 'createdAt' : h.toLowerCase();
+        return '"' + String(l[key] || '').replace(/"/g, '""') + '"';
+      }).join(',')
+    ));
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'diziweb-leads-' + new Date().toISOString().slice(0, 10) + '.csv';
+    a.click();
+    showToast('Leads CSV exported.');
+  }
+  document.getElementById('exportCsvBtn').addEventListener('click', exportLeadsCsv);
+  document.getElementById('exportCsvTopBtn').addEventListener('click', exportLeadsCsv);
+
+  // Services Manager
+  function renderServices(state) {
+    const grid = document.getElementById('servicesGrid');
+    grid.innerHTML = state.services.map((s) => `
+      <div class="item-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="status-badge ${s.active !== false ? 'status-Won' : 'status-Closed'}">${s.active !== false ? 'Active' : 'Hidden'}</span>
+          <small style="color:#64748b;font-weight:600;">${esc(s.category)}</small>
+        </div>
+        <h4>${esc(s.title)}</h4>
+        <p>${esc(s.shortDesc)}</p>
+        <div class="item-card-actions">
+          <button class="btn btn-outline btn-sm" data-edit-service="${esc(s.id)}">Edit</button>
+          <button class="btn btn-outline btn-sm" data-toggle-service="${esc(s.id)}">${s.active !== false ? 'Hide' : 'Show'}</button>
+          <button class="btn btn-danger btn-sm" data-del-service="${esc(s.id)}">Delete</button>
+        </div>
+      </div>`).join('');
+
+    grid.querySelectorAll('[data-edit-service]').forEach((btn) => {
+      btn.addEventListener('click', () => openServiceModal(btn.dataset.editService));
+    });
+    grid.querySelectorAll('[data-toggle-service]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const st = store.loadState();
+        const s = st.services.find((x) => x.id === btn.dataset.toggleService);
+        if (s) {
+          s.active = s.active === false;
+          store.saveState(st);
+          renderAll();
+          showToast('Service visibility updated.');
+        }
+      });
+    });
+    grid.querySelectorAll('[data-del-service]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!confirm('Delete this service?')) return;
+        const st = store.loadState();
+        st.services = st.services.filter((x) => x.id !== btn.dataset.delService);
+        store.saveState(st);
+        renderAll();
+        showToast('Service removed.');
+      });
+    });
+  }
+
+  function openServiceModal(id) {
+    const st = store.loadState();
+    const existing = id ? st.services.find((x) => x.id === id) : null;
+    openModal(existing ? 'Edit Service' : 'Add Service', `
+      <form id="serviceForm">
+        <div class="field"><label>Service Title *</label><input name="title" class="input" value="${esc(existing?.title)}" required /></div>
+        <div class="field"><label>Category *</label><input name="category" class="input" value="${esc(existing?.category || 'Development')}" required /></div>
+        <div class="field"><label>Short Description *</label><textarea name="shortDesc" class="textarea" required>${esc(existing?.shortDesc)}</textarea></div>
+        <div class="field"><label>Tags (comma separated)</label><input name="tags" class="input" value="${esc((existing?.tags || []).join(', '))}" /></div>
+        <button type="submit" class="btn btn-primary">${existing ? 'Save Changes' : 'Create Service'}</button>
+      </form>
+    `);
+    document.getElementById('serviceForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {
+        id: existing ? existing.id : 'srv-' + Date.now(),
+        title: fd.get('title').trim(),
+        category: fd.get('category').trim(),
+        shortDesc: fd.get('shortDesc').trim(),
+        tags: fd.get('tags').split(',').map((t) => t.trim()).filter(Boolean),
+        icon: existing?.icon || 'code',
+        active: existing ? existing.active : true
+      };
+      if (existing) {
+        const idx = st.services.findIndex((x) => x.id === existing.id);
+        st.services[idx] = data;
+      } else {
+        st.services.push(data);
+      }
+      store.saveState(st);
+      closeModal();
+      renderAll();
+      showToast(existing ? 'Service updated.' : 'Service created.');
+    });
+  }
+  document.getElementById('addServiceBtn').addEventListener('click', () => openServiceModal(null));
+
+  // Portfolio Manager
+  function renderPortfolio(state) {
+    const grid = document.getElementById('portfolioGrid');
+    grid.innerHTML = state.portfolio.map((p) => `
+      <div class="item-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="status-badge status-New">${esc(p.badge)}</span>
+          <small style="color:#64748b;">${esc(p.category)}</small>
+        </div>
+        <h4>${esc(p.title)}</h4>
+        <p><strong>${esc(p.subtitle)}</strong><br>${esc(p.description)}</p>
+        <div class="item-card-actions">
+          <button class="btn btn-outline btn-sm" data-edit-port="${esc(p.id)}">Edit</button>
+          <button class="btn btn-danger btn-sm" data-del-port="${esc(p.id)}">Delete</button>
+        </div>
+      </div>`).join('');
+
+    grid.querySelectorAll('[data-edit-port]').forEach((btn) => {
+      btn.addEventListener('click', () => openPortfolioModal(btn.dataset.editPort));
+    });
+    grid.querySelectorAll('[data-del-port]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!confirm('Delete this portfolio solution?')) return;
+        const st = store.loadState();
+        st.portfolio = st.portfolio.filter((x) => x.id !== btn.dataset.delPort);
+        store.saveState(st);
+        renderAll();
+        showToast('Solution deleted.');
+      });
+    });
+  }
+
+  function openPortfolioModal(id) {
+    const st = store.loadState();
+    const existing = id ? st.portfolio.find((x) => x.id === id) : null;
+    openModal(existing ? 'Edit Solution' : 'Add Solution', `
+      <form id="portfolioForm">
+        <div class="form-row">
+          <div class="field"><label>Title *</label><input name="title" class="input" value="${esc(existing?.title)}" required /></div>
+          <div class="field"><label>Badge *</label><input name="badge" class="input" value="${esc(existing?.badge || 'SaaS')}" required /></div>
+        </div>
+        <div class="field"><label>Subtitle *</label><input name="subtitle" class="input" value="${esc(existing?.subtitle)}" required /></div>
+        <div class="form-row">
+          <div class="field"><label>Categories (space separated: ai saas web commerce)</label><input name="category" class="input" value="${esc(existing?.category || 'web saas')}" required /></div>
+          <div class="field"><label>Banner Color</label>
+            <select name="gradient" class="select">
+              ${['g1','g2','g3','g4','g5','g6'].map((g) => `<option value="${g}" ${existing?.gradient === g ? 'selected' : ''}>Style ${g.toUpperCase()}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>Description *</label><textarea name="description" class="textarea" required>${esc(existing?.description)}</textarea></div>
+        <div class="field"><label>Tags (comma separated)</label><input name="tags" class="input" value="${esc((existing?.tags || []).join(', '))}" /></div>
+        <button type="submit" class="btn btn-primary">${existing ? 'Save Solution' : 'Add Solution'}</button>
+      </form>
+    `);
+    document.getElementById('portfolioForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const data = {
+        id: existing ? existing.id : 'sol-' + Date.now(),
+        title: fd.get('title').trim(),
+        badge: fd.get('badge').trim(),
+        subtitle: fd.get('subtitle').trim(),
+        category: fd.get('category').trim(),
+        gradient: fd.get('gradient'),
+        description: fd.get('description').trim(),
+        tags: fd.get('tags').split(',').map((t) => t.trim()).filter(Boolean),
+        active: true
+      };
+      if (existing) {
+        const idx = st.portfolio.findIndex((x) => x.id === existing.id);
+        st.portfolio[idx] = data;
+      } else {
+        st.portfolio.unshift(data);
+      }
+      store.saveState(st);
+      closeModal();
+      renderAll();
+      showToast(existing ? 'Solution updated.' : 'Solution added.');
+    });
+  }
+  document.getElementById('addPortfolioBtn').addEventListener('click', () => openPortfolioModal(null));
+
+  // FAQs Manager
+  function renderFaqs(state) {
+    const list = document.getElementById('faqsList');
+    list.innerHTML = state.faqs.map((f) => `
+      <div class="item-card">
+        <h4>${esc(f.question)}</h4>
+        <p>${esc(f.answer)}</p>
+        <div class="item-card-actions">
+          <button class="btn btn-outline btn-sm" data-edit-faq="${esc(f.id)}">Edit</button>
+          <button class="btn btn-danger btn-sm" data-del-faq="${esc(f.id)}">Delete</button>
+        </div>
+      </div>`).join('');
+
+    list.querySelectorAll('[data-edit-faq]').forEach((btn) => {
+      btn.addEventListener('click', () => openFaqModal(btn.dataset.editFaq));
+    });
+    list.querySelectorAll('[data-del-faq]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!confirm('Delete this FAQ?')) return;
+        const st = store.loadState();
+        st.faqs = st.faqs.filter((x) => x.id !== btn.dataset.delFaq);
+        store.saveState(st);
+        renderAll();
+        showToast('FAQ deleted.');
+      });
+    });
+  }
+
+  function openFaqModal(id) {
+    const st = store.loadState();
+    const existing = id ? st.faqs.find((x) => x.id === id) : null;
+    openModal(existing ? 'Edit FAQ' : 'Add FAQ', `
+      <form id="faqForm">
+        <div class="field"><label>Question *</label><input name="question" class="input" value="${esc(existing?.question)}" required /></div>
+        <div class="field"><label>Answer *</label><textarea name="answer" class="textarea" required>${esc(existing?.answer)}</textarea></div>
+        <button type="submit" class="btn btn-primary">${existing ? 'Save FAQ' : 'Add FAQ'}</button>
+      </form>
+    `);
+    document.getElementById('faqForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      if (existing) {
+        existing.question = fd.get('question').trim();
+        existing.answer = fd.get('answer').trim();
+      } else {
+        st.faqs.push({ id: 'faq-' + Date.now(), question: fd.get('question').trim(), answer: fd.get('answer').trim() });
+      }
+      store.saveState(st);
+      closeModal();
+      renderAll();
+      showToast('FAQ saved.');
+    });
+  }
+  document.getElementById('addFaqBtn').addEventListener('click', () => openFaqModal(null));
+
+  // Settings
+  function renderSettings(state) {
+    const s = state.settings;
+    document.getElementById('setBrand').value = s.brandName || '';
+    document.getElementById('setHandle').value = s.handle || '';
+    document.getElementById('setEmail').value = s.email || '';
+    document.getElementById('setPhone').value = s.phone || '';
+    document.getElementById('setWhatsapp').value = s.whatsapp || '';
+    document.getElementById('setLocation').value = s.location || '';
+    document.getElementById('setAnnounceEnabled').checked = !!s.announcementEnabled;
+    document.getElementById('setAnnounceText').value = s.announcementText || '';
+    document.getElementById('setAdminEmail').value = s.adminEmail || '';
+    document.getElementById('setAdminPassword').value = s.adminPassword || '';
+  }
+
+  document.getElementById('settingsForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const st = store.loadState();
+    st.settings = Object.assign({}, st.settings, {
+      brandName: document.getElementById('setBrand').value.trim(),
+      handle: document.getElementById('setHandle').value.trim(),
+      email: document.getElementById('setEmail').value.trim(),
+      phone: document.getElementById('setPhone').value.trim(),
+      whatsapp: document.getElementById('setWhatsapp').value.replace(/\D/g, ''),
+      location: document.getElementById('setLocation').value.trim(),
+      announcementEnabled: document.getElementById('setAnnounceEnabled').checked,
+      announcementText: document.getElementById('setAnnounceText').value.trim(),
+      adminEmail: document.getElementById('setAdminEmail').value.trim(),
+      adminPassword: document.getElementById('setAdminPassword').value
+    });
+    store.saveState(st);
+    showToast('Settings saved & synced with live website!');
+  });
+
+  // Backup / Restore / Reset
+  document.getElementById('backupBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(store.loadState(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'diziweb-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    showToast('Backup JSON downloaded.');
+  });
+
+  document.getElementById('restoreInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        store.saveState(parsed);
+        renderAll();
+        showToast('Backup restored successfully!');
+      } catch {
+        alert('Invalid JSON backup file.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!confirm('Reset all leads, services, portfolio, FAQs, and settings back to defaults?')) return;
+    store.resetState();
+    renderAll();
+    showToast('Reset to default demo data.');
+  });
+
+  // Listen for live updates from other tabs (e.g. contact form submitted on contact.html!)
+  window.addEventListener('storage', (e) => {
+    if (e.key === store.STORAGE_KEY && sessionStorage.getItem(AUTH_KEY) === '1') {
+      renderAll();
+      showToast('Live update received!');
+    }
+  });
+
+  // Init
+  if (sessionStorage.getItem(AUTH_KEY) === '1') {
+    setAuthed(true);
+  }
+})();

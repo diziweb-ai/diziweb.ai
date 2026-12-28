@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://diziweb.ai/sitemap.xml

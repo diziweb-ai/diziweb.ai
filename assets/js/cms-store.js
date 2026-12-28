@@ -1,0 +1,306 @@
+/* ==========================================================================
+   Diziweb.ai — Unified Local CMS & Leads Data Store
+   Powers live Contact Form -> Admin Inbox, Services, Portfolio, FAQs & Settings.
+   NOTE: Uses browser localStorage for instant zero-backend operation on static
+   hosting or localhost. For multi-device production sync, swap the read/write
+   helpers with your REST API (Node.js / PostgreSQL / Supabase / Firebase).
+   ========================================================================== */
+
+(function (global) {
+  'use strict';
+
+  const STORAGE_KEY = 'diziweb_cms_state_v2';
+
+  const DEFAULT_STATE = {
+    settings: {
+      brandName: 'Diziweb.ai',
+      email: 'diziweb.ai@gmail.com',
+      phone: '+91 94669 03690',
+      whatsapp: '919466903690',
+      handle: '@diziweb.ai',
+      location: 'India · Remote Worldwide',
+      announcementEnabled: true,
+      announcementText: '🚀 Book a Free Website, SaaS or AI Consultation — Get Your Custom Roadmap in 24 Hours!',
+      announcementLink: 'contact.html',
+      adminEmail: 'admin@diziweb.ai',
+      adminPassword: 'Diziweb@2026'
+    },
+    services: [
+      {
+        id: 'product-engineering',
+        title: 'Product & Software Development',
+        shortDesc: 'Custom enterprise software, SaaS multi-tenant platforms, API ecosystems, and legacy application modernization.',
+        category: 'Engineering',
+        icon: 'code',
+        active: true,
+        tags: ['SaaS Multi-Tenancy', 'REST & GraphQL APIs', 'Legacy Modernization']
+      },
+      {
+        id: 'web-mobile',
+        title: 'Web & Mobile Development',
+        shortDesc: 'Responsive web applications, headless e-commerce stores, CMS builds, and high-performance iOS & Android apps.',
+        category: 'Platforms',
+        icon: 'device',
+        active: true,
+        tags: ['React / Next.js', 'Flutter Apps', 'SEO Ready']
+      },
+      {
+        id: 'ai-automation',
+        title: 'AI & Intelligent Automation',
+        shortDesc: 'Private knowledge assistants (RAG), workflow automation agents, document parsing, and predictive AI integrations.',
+        category: 'Intelligence',
+        icon: 'ai',
+        active: true,
+        tags: ['Enterprise RAG', 'Workflow Agents', 'LLM Guardrails']
+      },
+      {
+        id: 'data-analytics',
+        title: 'Data, BI & Analytics',
+        shortDesc: 'Structured data pipelines, executive dashboards, real-time KPI tracking, and decision-support reporting.',
+        category: 'Insights',
+        icon: 'chart',
+        active: true,
+        tags: ['BI Dashboards', 'KPI Tracking', 'Role Analytics']
+      },
+      {
+        id: 'cloud-devops',
+        title: 'Cloud & DevOps',
+        shortDesc: 'Automated CI/CD pipelines, containerized workloads, cloud cost optimization, monitoring, and disaster recovery.',
+        category: 'Infrastructure',
+        icon: 'cloud',
+        active: true,
+        tags: ['CI/CD Automation', 'CDN & SSL', 'Backup Strategy']
+      },
+      {
+        id: 'qa-security',
+        title: 'Quality Development & Security',
+        shortDesc: 'Automated QA suites, performance benchmarking, OWASP security reviews, and vulnerability assessment readiness.',
+        category: 'Assurance',
+        icon: 'shield',
+        active: true,
+        tags: ['Automated QA', 'OWASP Reviews', 'Speed Audits']
+      },
+      {
+        id: 'ui-ux',
+        title: 'Experience Design (UI/UX)',
+        shortDesc: 'Research-backed wireframes, interactive prototypes, accessible design systems, and conversion-focused interfaces.',
+        category: 'Design',
+        icon: 'palette',
+        active: true,
+        tags: ['Design Systems', 'Prototyping', 'WCAG AA']
+      },
+      {
+        id: 'growth-teams',
+        title: 'B2B Growth & Managed Teams',
+        shortDesc: 'Technical SEO, B2B lead generation, content authority, plus dedicated full-stack and cloud developers on demand.',
+        category: 'Growth',
+        icon: 'users',
+        active: true,
+        tags: ['Technical SEO', 'Lead Generation', 'Dedicated Devs']
+      }
+    ],
+    portfolio: [
+      {
+        id: 'signflow-ai',
+        title: 'SignFlow AI',
+        subtitle: 'Digital Document & E-Sign Workflows',
+        category: 'ai saas',
+        badge: 'AI & Compliance',
+        gradient: 'g1',
+        description: 'End-to-end approval pipelines with automated checklist verification, role-based access, tamper-evident audit logs, and API webhooks.',
+        tags: ['Document AI', 'Audit Trail', 'REST APIs'],
+        active: true
+      },
+      {
+        id: 'opspulse',
+        title: 'OpsPulse',
+        subtitle: 'Unified Operations & SLA Console',
+        category: 'saas',
+        badge: 'Operations SaaS',
+        gradient: 'g2',
+        description: 'Centralized command workspace for task escalation, branch coordination, vendor management, and real-time operational reporting.',
+        tags: ['Multi-Tenant', 'RBAC', 'Live Metrics'],
+        active: true
+      },
+      {
+        id: 'campusbridge',
+        title: 'CampusBridge',
+        subtitle: 'Employability & Placement Platform',
+        category: 'web saas',
+        badge: 'EdTech Portal',
+        gradient: 'g3',
+        description: 'Multi-role portal connecting students, institutions, and hiring teams with searchable skill directories and interview scheduling.',
+        tags: ['Directory', 'Scheduling', 'Mobile First'],
+        active: true
+      },
+      {
+        id: 'docusense',
+        title: 'DocuSense',
+        subtitle: 'Private RAG Knowledge Assistant',
+        category: 'ai web',
+        badge: 'Knowledge AI',
+        gradient: 'g4',
+        description: 'Internal search and Q&A assistant grounded strictly in approved company manuals, SOPs, and support documentation with source citations.',
+        tags: ['RAG Engine', 'Citations', 'Access Control'],
+        active: true
+      },
+      {
+        id: 'velocart',
+        title: 'VeloCart',
+        subtitle: 'High-Speed Headless Commerce',
+        category: 'commerce web',
+        badge: 'Headless Store',
+        gradient: 'g5',
+        description: 'Decoupled storefront optimized for Core Web Vitals, dynamic catalog filtering, SEO landing pages, and seamless checkout flows.',
+        tags: ['Sub-Second UI', 'SEO Schema', 'Payments'],
+        active: true
+      },
+      {
+        id: 'passgrid',
+        title: 'PassGrid',
+        subtitle: 'Integrated Event & Ticketing Hub',
+        category: 'web saas',
+        badge: 'Events & Access',
+        gradient: 'g6',
+        description: 'Scalable booking engine supporting QR check-ins, tiered registrations, sponsor dashboards, and automated email confirmations.',
+        tags: ['Ticketing', 'QR Check-In', 'Analytics'],
+        active: true
+      }
+    ],
+    faqs: [
+      {
+        id: 'faq-1',
+        question: 'What core services does Diziweb.ai provide?',
+        answer: 'We offer end-to-end product and software development, responsive web and mobile app development, AI and workflow automation, data and BI dashboards, cloud and DevOps infrastructure, QA and security reviews, UI/UX design, and B2B digital growth services.'
+      },
+      {
+        id: 'faq-2',
+        question: 'How do you ensure code ownership, privacy, and security?',
+        answer: 'Upon agreed milestone completion, clients receive full ownership of custom source code and design assets created for their project. We follow secure development guidelines, least-privilege access, and clear privacy documentation aligned with global regulations.'
+      },
+      {
+        id: 'faq-3',
+        question: 'Can Diziweb.ai modernize our existing website or software platform?',
+        answer: 'Yes. We perform architecture and Core Web Vitals audits, upgrade legacy frontends and APIs, migrate workloads safely to modern cloud setups, and improve conversion rates while preserving your SEO equity.'
+      },
+      {
+        id: 'faq-4',
+        question: 'How do we start a project with Diziweb.ai?',
+        answer: 'Reach out through our Contact page, use the Cost Estimator, or write to diziweb.ai@gmail.com with a brief outline of your goals. We will respond with a tailored discovery agenda, timeline estimate, and recommended architecture approach.'
+      }
+    ],
+    leads: [
+      {
+        id: 'LD-1001',
+        name: 'Aarav Mehta',
+        email: 'aarav@novatech.in',
+        company: 'NovaTech Systems',
+        service: 'SaaS Platform Development',
+        budget: '₹1.5L – ₹3L',
+        source: 'Contact Form',
+        status: 'New',
+        message: 'Looking for a multi-tenant SaaS billing and customer dashboard built with Next.js and PostgreSQL.',
+        notes: 'High priority B2B lead — schedule discovery call.',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString()
+      },
+      {
+        id: 'LD-1002',
+        name: 'Priya Sharma',
+        email: 'priya@urbanretail.co',
+        company: 'Urban Retail',
+        service: 'CRM & ERP Systems',
+        budget: '₹80K – ₹1.5L',
+        source: 'Cost Estimator',
+        status: 'Contacted',
+        message: 'We need a custom GST billing, inventory tracking, and lead pipeline CRM for 3 store branches.',
+        notes: 'Sent initial scope PDF via email.',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 28).toISOString()
+      },
+      {
+        id: 'LD-1003',
+        name: 'Rohan Verma',
+        email: 'rohan@medbridge.ai',
+        company: 'MedBridge Health',
+        service: 'Web & Mobile Development',
+        budget: '₹50K – ₹80K',
+        source: 'Contact Form',
+        status: 'Won',
+        message: 'Need a fast SEO-optimized marketing website with appointment inquiry flow and mobile-first UI.',
+        notes: 'Kickoff completed, Milestone 1 in progress.',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 96).toISOString()
+      }
+    ]
+  };
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const seeded = clone(DEFAULT_STATE);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+        return seeded;
+      }
+      const parsed = JSON.parse(raw);
+      return {
+        settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
+        services: Array.isArray(parsed.services) ? parsed.services : clone(DEFAULT_STATE.services),
+        portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio : clone(DEFAULT_STATE.portfolio),
+        faqs: Array.isArray(parsed.faqs) ? parsed.faqs : clone(DEFAULT_STATE.faqs),
+        leads: Array.isArray(parsed.leads) ? parsed.leads : clone(DEFAULT_STATE.leads)
+      };
+    } catch (e) {
+      return clone(DEFAULT_STATE);
+    }
+  }
+
+  function saveState(state) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.dispatchEvent(new CustomEvent('diziweb:state-updated', { detail: state }));
+      return true;
+    } catch (e) {
+      console.error('Failed to save CMS state:', e);
+      return false;
+    }
+  }
+
+  function addLead(lead) {
+    const state = loadState();
+    const num = 1001 + state.leads.length + Math.floor(Math.random() * 90);
+    const record = {
+      id: 'LD-' + num,
+      name: (lead.name || 'Website Visitor').trim(),
+      email: (lead.email || '').trim(),
+      company: (lead.company || '').trim(),
+      service: (lead.service || 'General Inquiry').trim(),
+      budget: (lead.budget || 'Not specified').trim(),
+      source: lead.source || 'Contact Form',
+      status: lead.status || 'New',
+      message: (lead.message || '').trim(),
+      notes: (lead.notes || '').trim(),
+      createdAt: new Date().toISOString()
+    };
+    state.leads.unshift(record);
+    saveState(state);
+    return record;
+  }
+
+  function resetState() {
+    const fresh = clone(DEFAULT_STATE);
+    saveState(fresh);
+    return fresh;
+  }
+
+  global.DiziwebStore = {
+    STORAGE_KEY,
+    DEFAULT_STATE,
+    loadState,
+    saveState,
+    addLead,
+    resetState
+  };
+})(window);

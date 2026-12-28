@@ -261,6 +261,19 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       window.dispatchEvent(new CustomEvent('diziweb:state-updated', { detail: state }));
+      // Best-effort background sync to Neon Postgres API when deployed on Vercel/Node
+      if (typeof fetch === 'function' && !location.port.match(/^(8080|5500|3000)$/)) {
+        fetch('/api/cms', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            settings: state.settings,
+            services: state.services,
+            portfolio: state.portfolio,
+            faqs: state.faqs
+          })
+        }).catch(() => {});
+      }
       return true;
     } catch (e) {
       console.error('Failed to save CMS state:', e);
@@ -286,6 +299,14 @@
     };
     state.leads.unshift(record);
     saveState(state);
+    // Sync lead to Neon Postgres serverless API when available
+    if (typeof fetch === 'function' && !location.port.match(/^(8080|5500|3000)$/)) {
+      fetch('/api/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record)
+      }).catch(() => {});
+    }
     return record;
   }
 

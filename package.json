@@ -1,0 +1,9 @@
+{
+  "name": "diziweb-ai-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Diziweb.ai website with Neon PostgreSQL serverless backend",
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

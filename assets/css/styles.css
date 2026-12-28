@@ -612,29 +612,32 @@ p {
   object-fit: cover;
 }
 
-/* Dark Navy floating cards like the video's feature modules */
+/* Dark Navy floating cards positioned clear of the subject's face */
 .hero-float-card {
   position: absolute;
   background: rgba(10, 22, 46, 0.94);
   backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-md);
-  padding: 14px 18px;
+  padding: 11px 15px;
   box-shadow: 0 18px 40px rgba(10, 22, 46, 0.28);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   animation: gentleFloat 5s ease-in-out infinite;
+  z-index: 2;
 }
 
 .hero-float-card.top {
-  top: 18px;
-  right: -18px;
+  top: 16px;
+  left: -20px;
+  right: auto;
 }
 
 .hero-float-card.bottom {
-  bottom: 18px;
-  left: -18px;
+  bottom: -20px;
+  right: 16px;
+  left: auto;
   animation-delay: 2s;
 }
 
@@ -2500,10 +2503,13 @@ textarea.form-control {
     gap: 36px;
   }
   .hero-float-card.top {
-    right: 12px;
+    left: 12px;
+    right: auto;
   }
   .hero-float-card.bottom {
-    left: 12px;
+    right: 12px;
+    left: auto;
+    bottom: 12px;
   }
   .grid-4,
   .process-grid,

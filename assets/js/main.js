@@ -591,4 +591,67 @@
       });
     });
   }
+  // 14. Studio-Grade Motion Suite (Scroll Progress, Staggered Reveals & 3D Tilt)
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduceMotion) {
+    // A) Top Gradient Scroll Progress Bar
+    const progressBar = document.createElement('div');
+    progressBar.className = 'scroll-progress';
+    progressBar.setAttribute('aria-hidden', 'true');
+    document.body.prepend(progressBar);
+
+    const updateProgress = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      const pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+      progressBar.style.width = pct.toFixed(2) + '%';
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // B) Staggered Card Reveal inside Grids
+    const staggerGroups = document.querySelectorAll('.grid-2, .grid-3, .grid-4, .process-grid, .industry-grid');
+    if ('IntersectionObserver' in window) {
+      const childObs = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.querySelectorAll('.reveal-child').forEach((child) => {
+                child.classList.add('in-view');
+              });
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+
+      staggerGroups.forEach((group) => {
+        const items = Array.from(group.children);
+        items.forEach((el, idx) => {
+          el.classList.add('reveal-child');
+          el.style.setProperty('--stagger', Math.min(idx * 65, 420) + 'ms');
+        });
+        childObs.observe(group);
+      });
+    }
+
+    // C) Subtle Pointer 3D Tilt on Desktop Cards & Hero Visual
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const tiltTargets = document.querySelectorAll('.card, .showcase-card-dark, .hero-image-card');
+      tiltTargets.forEach((el) => {
+        el.classList.add('tilt-card');
+        el.addEventListener('mousemove', (e) => {
+          const r = el.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          el.style.transform =
+            'perspective(900px) rotateX(' + (-y * 4.5).toFixed(2) + 'deg) rotateY(' + (x * 4.5).toFixed(2) + 'deg) translateY(-4px)';
+        });
+        el.addEventListener('mouseleave', () => {
+          el.style.transform = '';
+        });
+      });
+    }
+  }
 })();

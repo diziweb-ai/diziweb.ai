@@ -2463,6 +2463,171 @@ textarea.form-control {
   color: var(--accent-blue) !important;
 }
 
+/* ==========================================================================
+   Studio-Grade Motion & Micro-Interactions Suite
+   GPU-accelerated (transform/opacity), 60fps, respects prefers-reduced-motion.
+   ========================================================================== */
+
+/* 1. Top Gradient Scroll Progress Bar */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #00b4ff 0%, #2563eb 50%, #7c3aed 100%);
+  box-shadow: 0 0 12px rgba(0, 180, 255, 0.55);
+  z-index: 1200;
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+/* 2. Living Shimmer on Gradient Headings */
+.gradient-text {
+  background: linear-gradient(120deg, #00b4ff 0%, #2563eb 32%, #7c3aed 65%, #00b4ff 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textShimmer 7s ease-in-out infinite;
+}
+
+@keyframes textShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* 3. Live Status Pulse on Eyebrow Dots */
+.eyebrow .dot {
+  animation: livePulse 2.2s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 8px #22d3ee;
+  }
+  50% {
+    transform: scale(1.28);
+    box-shadow: 0 0 14px #22d3ee, 0 0 22px rgba(34, 211, 238, 0.45);
+  }
+}
+
+/* 4. Primary Button Diagonal Light Sweep */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 40%;
+  height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  transform: rotate(22deg);
+  transition: left 0.65s var(--ease);
+  pointer-events: none;
+}
+
+.btn-primary:hover::after {
+  left: 130%;
+}
+
+/* 5. Hero Staggered Entrance Choreography */
+.hero-grid > div:first-child > * {
+  opacity: 0;
+  transform: translateY(22px);
+  animation: heroEnter 0.75s var(--ease) forwards;
+}
+
+.hero-grid > div:first-child > *:nth-child(1) { animation-delay: 0.06s; }
+.hero-grid > div:first-child > *:nth-child(2) { animation-delay: 0.16s; }
+.hero-grid > div:first-child > *:nth-child(3) { animation-delay: 0.26s; }
+.hero-grid > div:first-child > *:nth-child(4) { animation-delay: 0.36s; }
+.hero-grid > div:first-child > *:nth-child(5) { animation-delay: 0.46s; }
+
+.hero-visual {
+  opacity: 0;
+  transform: translateY(24px) scale(0.97);
+  animation: heroVisualEnter 0.85s var(--ease) 0.22s forwards;
+}
+
+@keyframes heroEnter {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroVisualEnter {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 6. Staggered Grid Child Reveal */
+.reveal-child {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+  transition-delay: var(--stagger, 0ms);
+}
+
+.reveal-child.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 7. Subtle 3D Tilt Hover Surface */
+.tilt-card {
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.card .card-icon,
+.card h3 {
+  transition: transform 0.25s var(--ease);
+}
+
+.card:hover .card-icon {
+  transform: translateY(-2px) scale(1.06);
+}
+
+/* 8. Gentle Parallax / Scale-in on Visual Frames */
+.visual-frame img,
+.hero-image-card img {
+  transition: transform 0.6s var(--ease);
+}
+
+.visual-frame:hover img {
+  transform: scale(1.03);
+}
+
+/* 9. Respect Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress,
+  .btn-primary::after {
+    display: none !important;
+  }
+  .gradient-text,
+  .eyebrow .dot,
+  .hero-grid > div:first-child > *,
+  .hero-visual {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .reveal-child {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 /* Reveal Animation */
 .reveal {
   opacity: 0;

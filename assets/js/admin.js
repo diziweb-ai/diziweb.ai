@@ -60,15 +60,15 @@
     if (e.target === modalBackdrop) closeModal();
   });
 
-  // Auth Handling
+  // Auth Handling (persisted across tabs via localStorage until Sign Out)
   function setAuthed(val) {
     if (val) {
-      sessionStorage.setItem(AUTH_KEY, '1');
+      localStorage.setItem(AUTH_KEY, '1');
       loginShell.classList.add('hidden');
       adminApp.classList.remove('hidden');
       renderAll();
     } else {
-      sessionStorage.removeItem(AUTH_KEY);
+      localStorage.removeItem(AUTH_KEY);
       adminApp.classList.add('hidden');
       loginShell.classList.remove('hidden');
     }
@@ -84,7 +84,7 @@
       setAuthed(true);
       showToast('Welcome back to Diziweb.pro Admin!');
     } else {
-      loginError.textContent = 'Invalid email or password. Use the default credentials shown below.';
+      loginError.textContent = 'Invalid email or password. Please try again.';
       loginError.style.display = 'block';
     }
   });
@@ -627,16 +627,19 @@
     showToast('Reset to default demo data.');
   });
 
-  // Listen for live updates from other tabs (e.g. contact form submitted on contact.html!)
+  // Listen for live updates & cross-tab sign-out/sign-in sync
   window.addEventListener('storage', (e) => {
-    if (e.key === store.STORAGE_KEY && sessionStorage.getItem(AUTH_KEY) === '1') {
+    if (e.key === store.STORAGE_KEY && localStorage.getItem(AUTH_KEY) === '1') {
       renderAll();
       showToast('Live update received!');
+    }
+    if (e.key === AUTH_KEY) {
+      setAuthed(e.newValue === '1');
     }
   });
 
   // Init
-  if (sessionStorage.getItem(AUTH_KEY) === '1') {
+  if (localStorage.getItem(AUTH_KEY) === '1') {
     setAuthed(true);
   }
 })();

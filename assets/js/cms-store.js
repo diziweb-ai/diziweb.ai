@@ -97,6 +97,15 @@
         icon: 'users',
         active: true,
         tags: ['Technical SEO', 'Lead Generation', 'Dedicated Devs']
+      },
+      {
+        id: 'meta-ads',
+        title: 'Meta Ads (Facebook & Instagram)',
+        shortDesc: 'ROI-focused Facebook & Instagram ad campaigns, pixel/CAPI tracking, high-converting creatives, retargeting, and lead-gen funnels.',
+        category: 'Growth',
+        icon: 'chart',
+        active: true,
+        tags: ['Facebook Ads', 'Instagram Ads', 'Lead Gen Funnels']
       }
     ],
     portfolio: [

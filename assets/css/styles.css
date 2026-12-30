@@ -3380,6 +3380,9 @@ body {
 }
 
 @media (max-width: 768px) {
+  .announce-bar {
+    display: none !important;
+  }
   .site-footer {
     padding-bottom: 92px;
   }
@@ -3643,5 +3646,207 @@ body {
   .form-card,
   .service-detail {
     padding: 26px 20px;
+  }
+}
+
+/* Header Cost Estimator Button */
+.nav-est-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  background: rgba(239, 246, 255, 0.94);
+  color: #1d4ed8;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+
+.nav-est-btn:hover {
+  background: #dbeafe;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.16);
+}
+
+.nav-est-mobile-btn {
+  width: 100%;
+  margin-top: 8px;
+  justify-content: center;
+}
+
+@media (max-width: 1120px) {
+  .nav-actions .nav-est-btn .est-label-full {
+    display: none;
+  }
+  .nav-actions .nav-est-btn {
+    padding: 8px 10px;
+  }
+}
+
+/* Attractive Customer Services Promo Popup */
+.promo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1020;
+  background: rgba(8, 18, 38, 0.6);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.promo-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.promo-modal {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  border-radius: 24px;
+  background: linear-gradient(155deg, #0a162e 0%, #10244a 52%, #1d2b64 100%);
+  color: #f8fafc;
+  padding: 28px 26px 24px;
+  box-shadow: 0 32px 80px rgba(8, 18, 38, 0.55);
+  border: 1px solid rgba(148, 197, 255, 0.25);
+  transform: translateY(18px) scale(0.97);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.promo-backdrop.open .promo-modal {
+  transform: translateY(0) scale(1);
+}
+
+.promo-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.promo-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.promo-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: #7dd3fc;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.promo-modal h3 {
+  color: #fff;
+  font-size: clamp(1.32rem, 3.2vw, 1.7rem);
+  line-height: 1.22;
+  margin: 0 0 8px;
+}
+
+.promo-modal p.promo-sub {
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0 0 18px;
+}
+
+.promo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.promo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  text-decoration: none;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.promo-card:hover {
+  transform: translateY(-2px);
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.55);
+}
+
+.promo-card strong {
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.promo-card span {
+  font-size: 0.76rem;
+  color: #cbd5e1;
+  line-height: 1.35;
+}
+
+.promo-new-tag {
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #00b4ff, #7c3aed);
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.promo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.promo-actions .btn {
+  flex: 1;
+  min-width: 170px;
+  justify-content: center;
+}
+
+@media (max-width: 520px) {
+  .promo-modal {
+    padding: 22px 18px 18px;
+  }
+  .promo-grid {
+    grid-template-columns: 1fr;
   }
 }

@@ -337,18 +337,35 @@
       document.body.prepend(bar);
     }
 
-    // B) Floating Action Stack (Cost Estimator + WhatsApp)
+    // B) Floating WhatsApp Button + Header Quick Project Cost Estimator Button
     const fabStack = document.createElement('div');
     fabStack.className = 'fab-stack';
-    fabStack.innerHTML =
-      '<button type="button" id="openEstimatorBtn" class="fab-btn fab-estimator" aria-label="Open Project Cost Estimator">' +
-        '🧮 <span class="fab-label">Cost Estimator</span>' +
-      '</button>' +
-      (s.whatsapp
-        ? '<a href="https://wa.me/' + s.whatsapp.replace(/\D/g, '') + '?text=Hi%20Diziweb.pro!%20I%20want%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" class="fab-btn fab-whatsapp" aria-label="Chat on WhatsApp">' +
-          '💬 <span class="fab-label">WhatsApp</span></a>'
-        : '');
+    fabStack.innerHTML = (s.whatsapp
+      ? '<a href="https://wa.me/' + s.whatsapp.replace(/\D/g, '') + '?text=Hi%20Diziweb.pro!%20I%20want%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" class="fab-btn fab-whatsapp" aria-label="Chat on WhatsApp">' +
+        '💬 <span class="fab-label">WhatsApp</span></a>'
+      : '');
     document.body.appendChild(fabStack);
+
+    // Inject Cost Estimator button directly into Header (.nav-actions) & Mobile Drawer
+    const navActions = document.querySelector('.nav-actions');
+    if (navActions && !document.getElementById('openEstimatorBtn')) {
+      const estBtn = document.createElement('button');
+      estBtn.type = 'button';
+      estBtn.id = 'openEstimatorBtn';
+      estBtn.className = 'nav-est-btn';
+      estBtn.setAttribute('aria-label', 'Open Quick Project Cost Estimator');
+      estBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="16" y2="18"/></svg><span class="est-label-full"> Cost Estimator</span>';
+      navActions.insertBefore(estBtn, navActions.firstChild);
+    }
+    const mobileDrawerEl = document.getElementById('mobileDrawer');
+    if (mobileDrawerEl && !document.getElementById('openEstimatorMobileBtn')) {
+      const estMobBtn = document.createElement('button');
+      estMobBtn.type = 'button';
+      estMobBtn.id = 'openEstimatorMobileBtn';
+      estMobBtn.className = 'nav-est-btn nav-est-mobile-btn';
+      estMobBtn.innerHTML = '🧮 Quick Cost Estimator';
+      mobileDrawerEl.appendChild(estMobBtn);
+    }
 
     // C) Interactive Project Cost Estimator Modal (saves leads directly to Admin Inbox!)
     const estBackdrop = document.createElement('div');
@@ -370,6 +387,7 @@
             '<option value="85000" data-label="SaaS Platform">SaaS Platform (from ₹85K)</option>' +
             '<option value="75000" data-label="CRM &amp; ERP System">CRM &amp; ERP System (from ₹75K)</option>' +
             '<option value="60000" data-label="AI Automation &amp; Chatbot">AI Automation &amp; RAG Assistant (from ₹60K)</option>' +
+            '<option value="15000" data-label="Meta Ads (Facebook &amp; Instagram)">Meta Ads — Facebook &amp; Instagram (from ₹15K/mo)</option>' +
           '</select>' +
         '</div>' +
         '<label style="font-size:0.9rem;font-weight:600;color:#0a162e;">Add-on Features</label>' +
@@ -417,15 +435,23 @@
       };
     }
 
-    document.getElementById('openEstimatorBtn').addEventListener('click', () => {
+    function openEstimatorModal() {
       calcEstimate();
       estBackdrop.classList.add('open');
       const sel = document.getElementById('estType');
       if (sel) sel.focus();
+    }
+    const headerEstBtn = document.getElementById('openEstimatorBtn');
+    const mobileEstBtn = document.getElementById('openEstimatorMobileBtn');
+    if (headerEstBtn) headerEstBtn.addEventListener('click', openEstimatorModal);
+    if (mobileEstBtn) mobileEstBtn.addEventListener('click', () => {
+      const md = document.getElementById('mobileDrawer');
+      if (md) md.classList.remove('open');
+      openEstimatorModal();
     });
     document.getElementById('estClose').addEventListener('click', () => {
       estBackdrop.classList.remove('open');
-      document.getElementById('openEstimatorBtn').focus();
+      if (headerEstBtn) headerEstBtn.focus();
     });
     estBackdrop.addEventListener('click', (e) => {
       if (e.target === estBackdrop) estBackdrop.classList.remove('open');
@@ -433,7 +459,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && estBackdrop.classList.contains('open')) {
         estBackdrop.classList.remove('open');
-        document.getElementById('openEstimatorBtn').focus();
+        if (headerEstBtn) headerEstBtn.focus();
       }
     });
     document.getElementById('estType').addEventListener('change', calcEstimate);
@@ -536,6 +562,7 @@
             '<li><a href="service-seo-aeo-geo-sxo.html">SEO, AEO, GEO &amp; SXO</a></li>' +
             '<li><a href="service-google-search-console.html">Google Search Console</a></li>' +
             '<li><a href="service-google-business-profile.html">Google Business (GMB)</a></li>' +
+            '<li><a href="service-meta-ads.html">Meta Ads (FB &amp; Insta)</a></li>' +
           '</ul>' +
         '</div>' +
         '<div class="mega-col">' +
@@ -631,6 +658,7 @@
         '<a href="service-seo-aeo-geo-sxo.html">SEO, AEO, GEO &amp; SXO</a>' +
         '<a href="service-google-search-console.html">Google Search Console</a>' +
         '<a href="service-google-business-profile.html">Google Business (GMB)</a>' +
+        '<a href="service-meta-ads.html">Meta Ads (Facebook &amp; Instagram)</a>' +
       '</div>' +
       '<div class="mobile-svc-group">' +
         '<h6>Development &amp; Modernisation</h6>' +
@@ -749,5 +777,70 @@
         }, 2800);
       }
     }
+  }
+
+  // E) Attractive Customer Services Promo Popup (shown once per session on public pages)
+  const PROMO_KEY = 'diziweb_services_promo_seen_v1';
+  if (!sessionStorage.getItem(PROMO_KEY) && !location.pathname.includes('admin.html')) {
+    const promoBackdrop = document.createElement('div');
+    promoBackdrop.className = 'promo-backdrop';
+    promoBackdrop.id = 'svcPromoBackdrop';
+    promoBackdrop.setAttribute('role', 'dialog');
+    promoBackdrop.setAttribute('aria-modal', 'true');
+    promoBackdrop.setAttribute('aria-label', 'Featured Diziweb.pro Services');
+    promoBackdrop.innerHTML =
+      '<div class="promo-modal">' +
+        '<button type="button" class="promo-close" id="promoCloseBtn" aria-label="Close popup">×</button>' +
+        '<div class="promo-eyebrow">✨ Grow Faster with Diziweb.pro</div>' +
+        '<h3>Launch Your Brand, Website &amp; Lead Machine</h3>' +
+        '<p class="promo-sub">Everything your business needs under one roof — modern code, automation, Google visibility, and high-converting Meta Ads.</p>' +
+        '<div class="promo-grid">' +
+          '<a href="service-meta-ads.html" class="promo-card">' +
+            '<strong>Meta Ads (FB &amp; Insta) <span class="promo-new-tag">New</span></strong>' +
+            '<span>Targeted lead-gen, Pixel/CAPI setup &amp; retargeting ads.</span>' +
+          '</a>' +
+          '<a href="service-website-development.html" class="promo-card">' +
+            '<strong>Website &amp; E-Commerce</strong>' +
+            '<span>Fast, mobile-first sites built to convert visitors into leads.</span>' +
+          '</a>' +
+          '<a href="service-admin-panel-development.html" class="promo-card">' +
+            '<strong>Admin Panel &amp; CRM</strong>' +
+            '<span>Manage leads, staff, orders &amp; analytics from one dashboard.</span>' +
+          '</a>' +
+          '<a href="service-seo-aeo-geo-sxo.html" class="promo-card">' +
+            '<strong>SEO, AEO, GEO &amp; SXO</strong>' +
+            '<span>Rank on Google, ChatGPT, Gemini &amp; local map searches.</span>' +
+          '</a>' +
+        '</div>' +
+        '<div class="promo-actions">' +
+          '<button type="button" class="btn btn-primary" id="promoEstBtn">Calculate Project Cost →</button>' +
+          '<a href="https://wa.me/919466903690?text=Hi%20Diziweb.pro!%20I%20want%20a%20free%20consultation%20for%20my%20business." target="_blank" rel="noopener noreferrer" class="btn btn-secondary">WhatsApp Free Call</a>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(promoBackdrop);
+
+    function closePromo() {
+      promoBackdrop.classList.remove('open');
+      sessionStorage.setItem(PROMO_KEY, '1');
+    }
+
+    document.getElementById('promoCloseBtn').addEventListener('click', closePromo);
+    promoBackdrop.addEventListener('click', (e) => {
+      if (e.target === promoBackdrop) closePromo();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && promoBackdrop.classList.contains('open')) closePromo();
+    });
+    document.getElementById('promoEstBtn').addEventListener('click', () => {
+      closePromo();
+      const estBtn = document.getElementById('openEstimatorBtn');
+      if (estBtn) estBtn.click();
+    });
+
+    setTimeout(() => {
+      if (!document.querySelector('.est-backdrop.open')) {
+        promoBackdrop.classList.add('open');
+      }
+    }, 6500);
   }
 })();

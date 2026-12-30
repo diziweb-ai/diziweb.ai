@@ -16,17 +16,22 @@ async function sendOtpEmail(toEmail, otp) {
 
   // Option A: Gmail / Custom SMTP (Nodemailer)
   if (process.env.SMTP_USER && process.env.SMTP_PASS) {
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || 'smtp.gmail.com',
-      port: Number(process.env.SMTP_PORT || 465),
-      secure: String(process.env.SMTP_PORT || '465') === '465',
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS
-      }
-    });
+    const smtpUser = String(process.env.SMTP_USER).trim();
+    const smtpPass = String(process.env.SMTP_PASS).replace(/\s+/g, '');
+    const transportConfig = process.env.SMTP_HOST
+      ? {
+          host: process.env.SMTP_HOST.trim(),
+          port: Number(process.env.SMTP_PORT || 465),
+          secure: String(process.env.SMTP_PORT || '465') === '465',
+          auth: { user: smtpUser, pass: smtpPass }
+        }
+      : {
+          service: 'gmail',
+          auth: { user: smtpUser, pass: smtpPass }
+        };
+    const transporter = nodemailer.createTransport(transportConfig);
     await transporter.sendMail({
-      from: process.env.EMAIL_FROM || `Diziweb.pro <${process.env.SMTP_USER}>`,
+      from: process.env.EMAIL_FROM || `Diziweb.pro <${smtpUser}>`,
       to: toEmail,
       subject,
       html
@@ -139,6 +144,11 @@ module.exports = async function handler(req, res) {
       });
     }
     console.error('auth-send-otp error:', err.message);
+    if (err.code === 'EAUTH' || (err.message && err.message.includes('535'))) {
+      return res.status(502).json({
+        error: 'Gmail login failed (535). Use a 16-char Google App Password for SMTP_USER in Vercel (not your regular Gmail password), then Redeploy.'
+      });
+    }
     return res.status(500).json({ error: 'Could not send OTP right now. Check Vercel logs and SMTP/Resend settings.' });
   }
 };

@@ -43,11 +43,22 @@ function clearSessionCookie(res) {
   );
 }
 
+async function isAdminAuthenticated(req, db) {
+  const token = getSessionToken(req);
+  if (!token) return false;
+  const { rows } = await db.query(
+    `SELECT 1 FROM admin_sessions WHERE token_hash = $1 AND expires_at > NOW() LIMIT 1`,
+    [sha256(token)]
+  );
+  return rows.length > 0;
+}
+
 module.exports = {
   ALLOWED_EMAIL,
   COOKIE_NAME,
   sha256,
   getSessionToken,
   setSessionCookie,
-  clearSessionCookie
+  clearSessionCookie,
+  isAdminAuthenticated
 };

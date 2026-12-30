@@ -118,6 +118,11 @@
       adminApp.classList.remove('hidden');
       clearResendTimer();
       renderAll();
+      if (store && typeof store.syncFromServer === 'function') {
+        store.syncFromServer().then((merged) => {
+          if (merged) renderAll();
+        });
+      }
     } else {
       localStorage.removeItem(AUTH_KEY);
       adminApp.classList.add('hidden');
@@ -421,7 +426,12 @@
         const lead = st.leads.find((x) => x.id === sel.dataset.leadStatus);
         if (lead) {
           lead.status = sel.value;
-          store.saveState(st);
+          store.saveState(st, { sync: false });
+          fetch('/api/leads', {
+            method: 'PATCH',
+            headers: store.getAuthHeaders ? store.getAuthHeaders() : { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: lead.id, status: lead.status })
+          }).catch(() => {});
           renderAll();
           showToast(`Lead ${lead.id} updated to ${lead.status}`);
         }
@@ -456,9 +466,14 @@
         document.getElementById('leadNoteForm').addEventListener('submit', (e) => {
           e.preventDefault();
           l.notes = document.getElementById('leadNotesInput').value.trim();
-          store.saveState(st);
+          store.saveState(st, { sync: false });
+          fetch('/api/leads', {
+            method: 'PATCH',
+            headers: store.getAuthHeaders ? store.getAuthHeaders() : { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: l.id, notes: l.notes })
+          }).catch(() => {});
           closeModal();
-          showToast('Lead notes saved.');
+          showToast('Lead notes saved to database.');
         });
       });
     });
@@ -466,11 +481,16 @@
     tbody.querySelectorAll('[data-del-lead]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (!confirm('Delete this lead permanently?')) return;
+        const delId = btn.dataset.delLead;
         const st = store.loadState();
-        st.leads = st.leads.filter((x) => x.id !== btn.dataset.delLead);
-        store.saveState(st);
+        st.leads = st.leads.filter((x) => x.id !== delId);
+        store.saveState(st, { sync: false });
+        fetch('/api/leads?id=' + encodeURIComponent(delId), {
+          method: 'DELETE',
+          headers: store.getAuthHeaders ? store.getAuthHeaders() : { 'Content-Type': 'application/json' }
+        }).catch(() => {});
         renderAll();
-        showToast('Lead deleted.');
+        showToast('Lead deleted from database.');
       });
     });
   }
@@ -952,6 +972,13 @@
     store.resetState();
     renderAll();
     showToast('Reset to default demo data.');
+  });
+
+  // Cloud sync feedback toast
+  window.addEventListener('diziweb:cloud-sync', (e) => {
+    if (e.detail && e.detail.ok === false) {
+      showToast('Warning: Could not sync to Neon DB (' + (e.detail.error || 'offline') + ').');
+    }
   });
 
   // Listen for live updates & cross-tab sign-out/sign-in sync

@@ -312,27 +312,89 @@
     }
   }
 
-  function saveState(state) {
+  const AUTH_KEY = 'diziweb_admin_session';
+
+  function getAuthHeaders() {
+    const headers = { 'Content-Type': 'application/json' };
+    try {
+      const token = localStorage.getItem(AUTH_KEY) || '';
+      if (token) headers.Authorization = 'Bearer ' + token;
+    } catch {}
+    return headers;
+  }
+
+  function isRemoteApiAvailable() {
+    return typeof fetch === 'function' && !String(location.port || '').match(/^(8080|5500|3000)$/);
+  }
+
+  function saveState(state, opts) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       window.dispatchEvent(new CustomEvent('diziweb:state-updated', { detail: state }));
-      // Best-effort background sync to Neon Postgres API when deployed on Vercel/Node
-      if (typeof fetch === 'function' && !location.port.match(/^(8080|5500|3000)$/)) {
-        fetch('/api/cms', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            settings: state.settings,
-            services: state.services,
-            portfolio: state.portfolio,
-            faqs: state.faqs
+      // Persist to Neon PostgreSQL API when deployed on Vercel/Node
+      if (isRemoteApiAvailable() && (!opts || opts.sync !== false)) {
+        const token = (() => { try { return localStorage.getItem(AUTH_KEY) || ''; } catch { return ''; } })();
+        if (token) {
+          fetch('/api/cms', {
+            method: 'PUT',
+            headers: getAuthHeaders(),
+            body: JSON.stringify({
+              settings: state.settings,
+              services: state.services,
+              portfolio: state.portfolio,
+              faqs: state.faqs,
+              aiSupport: state.aiSupport
+            })
           })
-        }).catch(() => {});
+            .then((r) => {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              return r.json();
+            })
+            .then(() => {
+              window.dispatchEvent(new CustomEvent('diziweb:cloud-sync', { detail: { ok: true } }));
+            })
+            .catch((err) => {
+              console.warn('Neon CMS sync warning:', err && err.message);
+              window.dispatchEvent(new CustomEvent('diziweb:cloud-sync', { detail: { ok: false, error: err && err.message } }));
+            });
+        }
       }
       return true;
     } catch (e) {
       console.error('Failed to save CMS state:', e);
       return false;
+    }
+  }
+
+  async function syncFromServer() {
+    if (!isRemoteApiAvailable()) return null;
+    try {
+      const resp = await fetch('/api/cms', {
+        method: 'GET',
+        headers: getAuthHeaders()
+      });
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      const current = loadState();
+      const merged = {
+        settings: Object.assign({}, current.settings, data.settings || {}),
+        services: Array.isArray(data.services) && data.services.length ? data.services : current.services,
+        portfolio: Array.isArray(data.portfolio) && data.portfolio.length ? data.portfolio : current.portfolio,
+        faqs: Array.isArray(data.faqs) && data.faqs.length ? data.faqs : current.faqs,
+        leads: Array.isArray(data.leads) ? data.leads : current.leads,
+        aiSupport: data.aiSupport && typeof data.aiSupport === 'object'
+          ? Object.assign({}, current.aiSupport, data.aiSupport, {
+              chats: data.authenticated && Array.isArray(data.aiSupport.chats)
+                ? data.aiSupport.chats
+                : (current.aiSupport ? current.aiSupport.chats : [])
+            })
+          : current.aiSupport
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+      window.dispatchEvent(new CustomEvent('diziweb:state-updated', { detail: merged }));
+      return merged;
+    } catch (e) {
+      return null;
     }
   }
 
@@ -353,9 +415,9 @@
       createdAt: new Date().toISOString()
     };
     state.leads.unshift(record);
-    saveState(state);
-    // Sync lead to Neon Postgres serverless API when available
-    if (typeof fetch === 'function' && !location.port.match(/^(8080|5500|3000)$/)) {
+    saveState(state, { sync: false });
+    // Always persist lead directly to Neon Postgres serverless API
+    if (isRemoteApiAvailable()) {
       fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -371,12 +433,19 @@
     return fresh;
   }
 
+  // Hydrate public site data from Neon PostgreSQL on page load
+  if (typeof window !== 'undefined' && isRemoteApiAvailable()) {
+    setTimeout(() => { syncFromServer(); }, 0);
+  }
+
   global.DiziwebStore = {
     STORAGE_KEY,
     DEFAULT_STATE,
     loadState,
     saveState,
+    syncFromServer,
     addLead,
-    resetState
+    resetState,
+    getAuthHeaders
   };
 })(window);

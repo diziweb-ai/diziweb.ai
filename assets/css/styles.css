@@ -2628,17 +2628,38 @@ textarea.form-control {
   }
 }
 
-/* Dynamic Bold Hero Headline & Rotating Words */
+/* Dynamic Bold Hero Headline & Balanced Spacing */
+.hero {
+  padding: 58px 0 64px;
+}
+
+.hero-grid {
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 48px;
+  align-items: center;
+}
+
 .hero-title-dynamic {
-  font-size: clamp(2.55rem, 4.9vw, 4.15rem);
+  font-size: clamp(2.15rem, 3.9vw, 3.45rem);
   font-weight: 800;
-  line-height: 1.07;
-  letter-spacing: -0.035em;
-  margin-bottom: 24px;
+  line-height: 1.12;
+  letter-spacing: -0.032em;
+  margin-bottom: 18px;
 }
 
 .hero-title-dynamic .hero-line {
   display: block;
+}
+
+.hero-text {
+  font-size: 1.04rem;
+  line-height: 1.65;
+  max-width: 540px;
+  margin-bottom: 26px;
+}
+
+.hero-actions {
+  margin-bottom: 24px;
 }
 
 .hero-highlight {
@@ -2652,9 +2673,9 @@ textarea.form-control {
   position: absolute;
   left: -2px;
   right: -2px;
-  bottom: 4px;
-  height: 12px;
-  border-radius: 6px;
+  bottom: 3px;
+  height: 10px;
+  border-radius: 5px;
   background: linear-gradient(90deg, rgba(0, 180, 255, 0.28), rgba(124, 58, 237, 0.24));
   z-index: -1;
   transform-origin: left center;
@@ -2667,14 +2688,20 @@ textarea.form-control {
 }
 
 .hero-rotator-line {
-  min-height: 1.2em;
-  margin-top: 2px;
+  min-height: 1.18em;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .hero-rotator-line {
+    white-space: normal;
+  }
 }
 
 .hero-rotator {
   display: inline-block;
   font-weight: 800;
-  transition: opacity 0.38s var(--ease), transform 0.38s var(--ease), filter 0.38s var(--ease);
+  transition: opacity 0.36s var(--ease), transform 0.36s var(--ease), filter 0.36s var(--ease);
 }
 
 .hero-rotator.is-swapping {

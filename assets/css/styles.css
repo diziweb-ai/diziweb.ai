@@ -3165,10 +3165,21 @@ textarea.form-control {
   .ai-fab {
     right: 12px;
     bottom: 64px;
-    padding: 11px;
+    padding: 9px 12px;
+    gap: 5px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .ai-fab-icon {
+    width: 17px;
+    height: 17px;
+  }
+  .ai-fab-full {
+    display: none;
   }
   .ai-fab-label {
-    display: none;
+    display: inline;
   }
   .ai-panel {
     right: 12px;

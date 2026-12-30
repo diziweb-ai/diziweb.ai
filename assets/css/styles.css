@@ -3176,6 +3176,174 @@ textarea.form-control {
   }
 }
 
+/* Bespoke Topic-Specific Visual Mockup Panels (All 20 Service Pages) */
+.svc-hero-split {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 44px;
+  align-items: center;
+}
+
+.svc-visual-card {
+  background:
+    radial-gradient(circle at 88% 12%, rgba(0, 180, 255, 0.22), transparent 48%),
+    radial-gradient(circle at 12% 90%, rgba(124, 58, 237, 0.24), transparent 50%),
+    var(--navy-card);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 26px 56px rgba(10, 22, 46, 0.24);
+  color: #f8fafc;
+  position: relative;
+  overflow: hidden;
+}
+
+.svc-vis-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.svc-vis-dots {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.svc-vis-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.svc-vis-dots span:nth-child(1) { background: #ef4444; }
+.svc-vis-dots span:nth-child(2) { background: #f59e0b; }
+.svc-vis-dots span:nth-child(3) { background: #10b981; }
+
+.svc-vis-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.svc-vis-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.svc-vis-tile {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 13px 14px;
+}
+
+.svc-vis-tile small {
+  display: block;
+  font-size: 0.7rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.svc-vis-tile strong {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  background: linear-gradient(135deg, #38bdf8, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.svc-vis-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.svc-swatch {
+  border-radius: 12px;
+  padding: 26px 8px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-align: center;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.svc-vis-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 78px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  margin-bottom: 14px;
+}
+
+.svc-vis-bars span {
+  flex: 1;
+  border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #38bdf8 0%, #6d28d9 100%);
+}
+
+.svc-vis-list {
+  display: grid;
+  gap: 8px;
+}
+
+.svc-vis-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 0.82rem;
+  color: #e2e8f0;
+}
+
+.svc-vis-row b {
+  color: #34d399;
+  font-size: 0.78rem;
+}
+
+/* Numbered Corner Accent on "What's Included" Cards */
+.feat-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--gradient-btn);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+}
+
+@media (max-width: 960px) {
+  .svc-hero-split {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
 /* Reveal Animation */
 .reveal {
   opacity: 0;

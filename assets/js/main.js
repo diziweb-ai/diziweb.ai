@@ -136,15 +136,22 @@
     });
   });
 
-  // 6. Portfolio Filter Buttons
+  // 6. Portfolio Filter Buttons (with keyboard aria-pressed & accessible status)
   const filterButtons = document.querySelectorAll('.filter-btn');
   const projectCards = document.querySelectorAll('.project-card');
   if (filterButtons.length > 0 && projectCards.length > 0) {
+    filterButtons.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.classList.contains('active')));
+    });
     filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const filter = btn.getAttribute('data-filter');
-        filterButtons.forEach((b) => b.classList.remove('active'));
+        filterButtons.forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
 
         projectCards.forEach((card) => {
           const categories = (card.getAttribute('data-category') || '').split(' ');
@@ -399,10 +406,21 @@
     document.getElementById('openEstimatorBtn').addEventListener('click', () => {
       calcEstimate();
       estBackdrop.classList.add('open');
+      const sel = document.getElementById('estType');
+      if (sel) sel.focus();
     });
-    document.getElementById('estClose').addEventListener('click', () => estBackdrop.classList.remove('open'));
+    document.getElementById('estClose').addEventListener('click', () => {
+      estBackdrop.classList.remove('open');
+      document.getElementById('openEstimatorBtn').focus();
+    });
     estBackdrop.addEventListener('click', (e) => {
       if (e.target === estBackdrop) estBackdrop.classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && estBackdrop.classList.contains('open')) {
+        estBackdrop.classList.remove('open');
+        document.getElementById('openEstimatorBtn').focus();
+      }
     });
     document.getElementById('estType').addEventListener('change', calcEstimate);
     estBackdrop.querySelectorAll('.est-chip input').forEach((cb) => cb.addEventListener('change', calcEstimate));

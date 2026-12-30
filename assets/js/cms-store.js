@@ -242,7 +242,7 @@
     aiSupport: {
       enabled: true,
       botName: 'DiziAI Support',
-      greeting: 'Hi! 👋 I’m DiziAI — Diziweb.pro’s instant support assistant. Ask me about websites, admin panels, branding, SEO/AEO/GEO/SXO, Search Console, GMB, pricing, or timelines!',
+      greeting: 'Hi! 👋 I’m DiziAI — Diziweb.pro’s instant support assistant. Ask me about websites, admin panels, branding, SEO/AEO/GEO/SXO, Search Console, GMB, Meta Ads (FB & Insta), pricing, or timelines!',
       fallbackReply: 'Thanks for asking! For exact details tailored to your business, drop your email/WhatsApp number here or tap below to chat directly with Sunil Prajapati on WhatsApp (+91 94669 03690).',
       rules: [
         {

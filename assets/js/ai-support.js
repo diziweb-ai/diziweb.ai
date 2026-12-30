@@ -273,10 +273,11 @@
       '<button type="button" class="ai-close" id="aiChatClose" aria-label="Close AI Support">×</button>' +
     '</div>' +
     '<div class="ai-body" id="aiChatBody">' +
-      '<div class="ai-msg bot">' + formatReply(cfg.greeting || 'Hi! How can I help you today?') + '</div>' +
+      '<div class="ai-msg bot">' + formatReply(cfg.greeting || 'Hi! 👋 I’m DiziAI — ask me about websites, admin panels, branding, SEO/AEO/GEO/SXO, Search Console, GMB, Meta Ads (FB & Insta), pricing, or timelines!') + '</div>' +
       '<div class="ai-chips" id="aiQuickChips">' +
         '<button type="button" data-ai-q="Website package details">Website</button>' +
         '<button type="button" data-ai-q="Admin panel &amp; CRM details">Admin Panel</button>' +
+        '<button type="button" data-ai-q="Meta Ads Facebook and Instagram details">Meta Ads</button>' +
         '<button type="button" data-ai-q="Branding &amp; logo design">Branding</button>' +
         '<button type="button" data-ai-q="SEO AEO GEO SXO setup">SEO/AEO/GEO</button>' +
         '<button type="button" data-ai-q="GMB &amp; Search Console">GMB &amp; GSC</button>' +

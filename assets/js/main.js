@@ -178,6 +178,12 @@
         return;
       }
 
+      const submitBtn = contactForm.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending…';
+      }
+
       let savedId = '';
       if (window.DiziwebStore) {
         const rec = window.DiziwebStore.addLead({
@@ -188,12 +194,24 @@
 
       const safeName = name.replace(/[<>&"']/g, '');
       const safeService = service.replace(/[<>&"']/g, '');
+      const mailtoHref = 'mailto:diziweb.ai@gmail.com?subject=' +
+        encodeURIComponent('Project Inquiry: ' + service + ' (' + name + ')') +
+        '&body=' + encodeURIComponent('Name: ' + name + '\nEmail: ' + email + (company ? '\nCompany: ' + company : '') + '\nService: ' + service + '\n\n' + message);
+
       alertBox.className = 'form-alert success';
       alertBox.innerHTML =
         'Thank you, <strong>' + safeName + '</strong>! Your inquiry regarding <strong>' + safeService +
-        '</strong> has been received' + (savedId ? ' (Ref: <strong>' + savedId + '</strong> — visible live in <a href="admin.html" style="text-decoration:underline;color:#065f46;">Admin Panel</a>)' : '') +
-        '. We will reply within 1 business day.';
+        '</strong> has been saved locally' + (savedId ? ' (Ref: <strong>' + savedId + '</strong>)' : '') +
+        '. Because static previews may not send email automatically, please also <a href="' + mailtoHref +
+        '" style="text-decoration:underline;color:#065f46;font-weight:700;">send via Email App →</a> or message us on WhatsApp.';
       contactForm.reset();
+
+      if (submitBtn) {
+        setTimeout(() => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send Inquiry';
+        }, 1200);
+      }
     });
   }
 
@@ -343,15 +361,19 @@
           '<label class="est-chip"><input type="checkbox" value="20000" data-feat="AI Chatbot Integration" /> AI Integration (+₹20K)</label>' +
         '</div>' +
         '<div class="est-result">' +
-          '<div><small style="color:#94a3b8;display:block;">Estimated Investment</small><strong id="estTotal">₹25K – ₹32K</strong></div>' +
+          '<div><small style="color:#94a3b8;display:block;">Indicative Estimate Only</small><strong id="estTotal">₹25K – ₹32K</strong></div>' +
           '<div style="text-align:right;"><small style="color:#94a3b8;display:block;">Est. Timeline</small><span id="estWeeks" style="font-weight:700;color:#34d399;">2–3 Weeks</span></div>' +
         '</div>' +
+        '<p style="font-size:0.78rem;color:#64748b;margin:-10px 0 14px;">*Indicative non-binding range. Final quote is shared after a free discovery call.</p>' +
         '<form id="estLeadForm">' +
           '<div class="form-grid">' +
             '<div class="form-group"><label for="estName">Your Name *</label><input id="estName" class="form-control" required placeholder="Full name" /></div>' +
             '<div class="form-group"><label for="estEmail">Email / Phone *</label><input id="estEmail" class="form-control" required placeholder="you@company.com" /></div>' +
           '</div>' +
-          '<button type="submit" class="btn btn-primary" style="width:100%;">Request Exact Quote →</button>' +
+          '<div style="display:flex;gap:10px;">' +
+            '<button type="submit" class="btn btn-primary" style="flex:1;">Request Exact Quote →</button>' +
+            '<button type="button" id="estResetBtn" class="btn btn-secondary">Reset</button>' +
+          '</div>' +
           '<div id="estAlert" class="form-alert"></div>' +
         '</form>' +
       '</div>';
@@ -384,6 +406,12 @@
     });
     document.getElementById('estType').addEventListener('change', calcEstimate);
     estBackdrop.querySelectorAll('.est-chip input').forEach((cb) => cb.addEventListener('change', calcEstimate));
+    document.getElementById('estResetBtn').addEventListener('click', () => {
+      document.getElementById('estType').selectedIndex = 0;
+      estBackdrop.querySelectorAll('.est-chip input').forEach((cb) => { cb.checked = false; });
+      document.getElementById('estAlert').className = 'form-alert';
+      calcEstimate();
+    });
 
     document.getElementById('estLeadForm').addEventListener('submit', (e) => {
       e.preventDefault();

@@ -104,7 +104,7 @@
     '<div class="ai-head">' +
       '<div class="ai-head-left">' +
         '<div class="ai-avatar" aria-hidden="true">🤖</div>' +
-        '<div><strong>' + esc(botName) + '</strong><small><span class="ai-online"></span> Online · Instant Reply</small></div>' +
+        '<div><strong>' + esc(botName) + '</strong><small><span class="ai-online"></span> Keyword-Guided · Human Handoff</small></div>' +
       '</div>' +
       '<button type="button" class="ai-close" id="aiChatClose" aria-label="Close AI Support">×</button>' +
     '</div>' +

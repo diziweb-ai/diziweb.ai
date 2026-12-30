@@ -10,7 +10,10 @@ function getPool() {
     pool = new Pool({
       connectionString: process.env.DATABASE_URL,
       ssl: { rejectUnauthorized: false },
-      max: 5
+      max: 5,
+      connectionTimeoutMillis: 8000,
+      idleTimeoutMillis: 15000,
+      statement_timeout: 8000
     });
   }
   return pool;

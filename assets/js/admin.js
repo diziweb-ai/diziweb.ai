@@ -226,11 +226,15 @@
     verifyOtpBtn.textContent = 'Verifying...';
 
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
       const resp = await fetch('/api/auth-verify-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: activeOtpEmail, otp })
+        body: JSON.stringify({ email: activeOtpEmail, otp }),
+        signal: controller.signal
       });
+      clearTimeout(timeoutId);
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok || !data.authenticated) {
         throw new Error(data.error || 'Invalid or expired OTP.');
@@ -239,7 +243,11 @@
       setAuthed(true, data.token || '');
       showToast('Signed in via Neon Email OTP!');
     } catch (err) {
-      setMsg(loginCodeError, err.message || 'Verification failed. Please try again.');
+      if (err && err.name === 'AbortError') {
+        setMsg(loginCodeError, 'Verification timed out (server took too long). Please click Verify & Sign In again.');
+      } else {
+        setMsg(loginCodeError, err.message || 'Verification failed. Please try again.');
+      }
     } finally {
       verifyOtpBtn.disabled = false;
       verifyOtpBtn.textContent = 'Verify & Sign In';

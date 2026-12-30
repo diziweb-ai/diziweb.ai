@@ -55,18 +55,18 @@ module.exports = async function handler(req, res) {
       return res.status(401).json({ error: 'Invalid OTP code. Please check your inbox and try again.' });
     }
 
-    // Mark OTP as used (single-use)
-    await db.query('UPDATE admin_otps SET used = TRUE WHERE id = $1', [row.id]);
-
-    // Create 7-day persistent session stored hashed in Neon PostgreSQL
+    // Mark OTP as used + create 7-day persistent session in parallel
     const sessionToken = crypto.randomBytes(32).toString('hex');
     const tokenHash = sha256(sessionToken);
     const maxAgeSec = 7 * 24 * 60 * 60;
 
-    await db.query(
-      `INSERT INTO admin_sessions (token_hash, email, expires_at) VALUES ($1, $2, NOW() + INTERVAL '7 days')`,
-      [tokenHash, email]
-    );
+    await Promise.all([
+      db.query('UPDATE admin_otps SET used = TRUE WHERE id = $1', [row.id]),
+      db.query(
+        `INSERT INTO admin_sessions (token_hash, email, expires_at) VALUES ($1, $2, NOW() + INTERVAL '7 days')`,
+        [tokenHash, email]
+      )
+    ]);
 
     setSessionCookie(res, sessionToken, maxAgeSec);
     return res.status(200).json({

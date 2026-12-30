@@ -101,6 +101,7 @@
     services: 'Services Manager',
     portfolio: 'Solutions & Portfolio Manager',
     faqs: 'FAQs Manager',
+    aisupport: 'AI Support Assistant & Auto-Reply',
     settings: 'Site Settings & Backup'
   };
 
@@ -131,6 +132,7 @@
     renderServices(state);
     renderPortfolio(state);
     renderFaqs(state);
+    renderAiSupport(state);
     renderSettings(state);
 
     const newCount = state.leads.filter((l) => l.status === 'New').length;
@@ -138,6 +140,8 @@
     document.getElementById('servicesCount').textContent = state.services.length;
     document.getElementById('portfolioCount').textContent = state.portfolio.length;
     document.getElementById('faqsCount').textContent = state.faqs.length;
+    const aiBadge = document.getElementById('aiChatsBadge');
+    if (aiBadge) aiBadge.textContent = ((state.aiSupport && state.aiSupport.chats) || []).filter((c) => c.status !== 'Resolved').length;
   }
 
   // Overview
@@ -557,6 +561,136 @@
     });
   }
   document.getElementById('addFaqBtn').addEventListener('click', () => openFaqModal(null));
+
+  // AI Support Manager
+  function renderAiSupport(state) {
+    const ai = state.aiSupport || { enabled: true, botName: 'DiziAI Support', greeting: '', fallbackReply: '', rules: [], chats: [] };
+    const enEl = document.getElementById('aiEnabled');
+    if (!enEl) return;
+    enEl.checked = ai.enabled !== false;
+    document.getElementById('aiBotName').value = ai.botName || 'DiziAI Support';
+    document.getElementById('aiGreeting').value = ai.greeting || '';
+    document.getElementById('aiFallback').value = ai.fallbackReply || '';
+
+    const rulesList = document.getElementById('aiRulesList');
+    const rules = Array.isArray(ai.rules) ? ai.rules : [];
+    rulesList.innerHTML = rules.length ? rules.map((r) => `
+      <div class="item-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="status-badge status-New">Keywords: ${esc(r.keywords)}</span>
+        </div>
+        <p>${esc(r.reply)}</p>
+        <div class="item-card-actions">
+          <button class="btn btn-outline btn-sm" data-edit-airule="${esc(r.id)}">Edit</button>
+          <button class="btn btn-danger btn-sm" data-del-airule="${esc(r.id)}">Delete</button>
+        </div>
+      </div>`).join('')
+      : '<p style="color:#64748b;">No auto-reply rules configured yet.</p>';
+
+    rulesList.querySelectorAll('[data-edit-airule]').forEach((btn) => {
+      btn.addEventListener('click', () => openAiRuleModal(btn.dataset.editAirule));
+    });
+    rulesList.querySelectorAll('[data-del-airule]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!confirm('Delete this AI auto-reply rule?')) return;
+        const st = store.loadState();
+        st.aiSupport.rules = (st.aiSupport.rules || []).filter((x) => x.id !== btn.dataset.delAirule);
+        store.saveState(st);
+        renderAll();
+        showToast('AI auto-reply rule deleted.');
+      });
+    });
+
+    const chatsBody = document.getElementById('aiChatsBody');
+    const chats = Array.isArray(ai.chats) ? ai.chats : [];
+    chatsBody.innerHTML = chats.length ? chats.map((c) => `
+      <tr>
+        <td><code>${esc(c.id)}</code></td>
+        <td><strong>${esc(c.userMessage)}</strong></td>
+        <td style="font-size:0.82rem;color:#475569;max-width:260px;">${esc(String(c.botReply || '').slice(0, 140))}</td>
+        <td>${esc(c.page || 'index.html')}</td>
+        <td style="white-space:nowrap;font-size:0.78rem;color:#64748b;">${formatDate(c.createdAt)}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" data-toggle-chat="${esc(c.id)}">${c.status === 'Resolved' ? '✓ Resolved' : 'Mark Resolved'}</button>
+        </td>
+      </tr>`).join('')
+      : '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:20px;">No visitor chats logged yet. Test the AI Support widget on your website!</td></tr>';
+
+    chatsBody.querySelectorAll('[data-toggle-chat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const st = store.loadState();
+        const ch = (st.aiSupport.chats || []).find((x) => x.id === btn.dataset.toggleChat);
+        if (ch) {
+          ch.status = ch.status === 'Resolved' ? 'Open' : 'Resolved';
+          store.saveState(st);
+          renderAll();
+          showToast('Chat status updated.');
+        }
+      });
+    });
+  }
+
+  function openAiRuleModal(id) {
+    const st = store.loadState();
+    const rules = (st.aiSupport && st.aiSupport.rules) || [];
+    const existing = id ? rules.find((x) => x.id === id) : null;
+    openModal(existing ? 'Edit Auto-Reply Rule' : 'Add Auto-Reply Rule', `
+      <form id="aiRuleForm">
+        <div class="field"><label>Trigger Keywords (comma separated) *</label><input name="keywords" class="input" placeholder="price, cost, quote" value="${esc(existing?.keywords)}" required /></div>
+        <div class="field"><label>Auto-Reply Message * (supports **bold** and \`page.html\` links)</label><textarea name="reply" class="textarea" required>${esc(existing?.reply)}</textarea></div>
+        <button type="submit" class="btn btn-primary">${existing ? 'Save Rule' : 'Create Rule'}</button>
+      </form>
+    `);
+    document.getElementById('aiRuleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      if (!st.aiSupport) st.aiSupport = { enabled: true, rules: [], chats: [] };
+      if (!Array.isArray(st.aiSupport.rules)) st.aiSupport.rules = [];
+      if (existing) {
+        existing.keywords = fd.get('keywords').trim();
+        existing.reply = fd.get('reply').trim();
+      } else {
+        st.aiSupport.rules.push({
+          id: 'ai-' + Date.now(),
+          keywords: fd.get('keywords').trim(),
+          reply: fd.get('reply').trim()
+        });
+      }
+      store.saveState(st);
+      closeModal();
+      renderAll();
+      showToast('AI auto-reply rule saved.');
+    });
+  }
+
+  const aiConfigForm = document.getElementById('aiConfigForm');
+  if (aiConfigForm) {
+    aiConfigForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const st = store.loadState();
+      st.aiSupport = Object.assign({}, st.aiSupport || {}, {
+        enabled: document.getElementById('aiEnabled').checked,
+        botName: document.getElementById('aiBotName').value.trim() || 'DiziAI Support',
+        greeting: document.getElementById('aiGreeting').value.trim(),
+        fallbackReply: document.getElementById('aiFallback').value.trim()
+      });
+      store.saveState(st);
+      showToast('AI Support settings saved!');
+    });
+  }
+  const addAiRuleBtn = document.getElementById('addAiRuleBtn');
+  if (addAiRuleBtn) addAiRuleBtn.addEventListener('click', () => openAiRuleModal(null));
+  const clearAiChatsBtn = document.getElementById('clearAiChatsBtn');
+  if (clearAiChatsBtn) {
+    clearAiChatsBtn.addEventListener('click', () => {
+      if (!confirm('Clear all AI chat logs?')) return;
+      const st = store.loadState();
+      if (st.aiSupport) st.aiSupport.chats = [];
+      store.saveState(st);
+      renderAll();
+      showToast('AI chat logs cleared.');
+    });
+  }
 
   // Settings
   function renderSettings(state) {

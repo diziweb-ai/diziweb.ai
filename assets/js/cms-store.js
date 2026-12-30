@@ -229,7 +229,61 @@
         notes: 'Kickoff completed, Milestone 1 in progress.',
         createdAt: new Date(Date.now() - 1000 * 60 * 60 * 96).toISOString()
       }
-    ]
+    ],
+    aiSupport: {
+      enabled: true,
+      botName: 'DiziAI Support',
+      greeting: 'Hi! 👋 I’m DiziAI — Diziweb.pro’s instant support assistant. Ask me about websites, admin panels, branding, SEO/AEO/GEO/SXO, Search Console, GMB, pricing, or timelines!',
+      fallbackReply: 'Thanks for asking! For exact details tailored to your business, drop your email/WhatsApp number here or tap below to chat directly with Sunil Prajapati on WhatsApp (+91 94669 03690).',
+      rules: [
+        {
+          id: 'ai-1',
+          keywords: 'website, web design, web development, site, landing page',
+          reply: 'Our **Website Design & Development** package (typical delivery: **7–14 days**) includes custom responsive design, modern animations, domain/SSL setup, legal pages, WhatsApp chat, and technical SEO basics. Use the **Cost Estimator** on this site or visit `service-website-development.html`!'
+        },
+        {
+          id: 'ai-2',
+          keywords: 'admin, crm, dashboard, panel, leads, inbox',
+          reply: 'Our **Custom Admin Panel & CRM** (**10–21 days**) lets you track contact leads, update services/portfolio/FAQs, manage site settings, export CSV/JSON backups, and sync with Neon PostgreSQL. Check `service-admin-panel-development.html`!'
+        },
+        {
+          id: 'ai-3',
+          keywords: 'logo, brand, branding, identity, mockup, favicon',
+          reply: 'Our **Branding & Logo Design** package (**5–10 days**) delivers crisp vector logos, transparent favicons, color & typography systems, social media kits, and realistic branded laptop mockups. See `service-branding-identity.html`!'
+        },
+        {
+          id: 'ai-4',
+          keywords: 'seo, aeo, geo, sxo, rank, ranking, google, llms',
+          reply: 'Our **SEO, AEO, GEO & SXO Setup** (**7–14 days**) covers Google technical SEO, FAQ/Service JSON-LD schema for Featured Snippets, `llms.txt` + AI crawler setup for ChatGPT/Perplexity/Gemini, and Core Web Vitals UX optimization!'
+        },
+        {
+          id: 'ai-5',
+          keywords: 'search console, gsc, sitemap, indexing, verify',
+          reply: '**Google Search Console & Analytics Setup** (**1–3 days**) covers DNS/TXT ownership verification, XML sitemap submission, priority URL indexing, schema validation, and Bing Webmaster connection.'
+        },
+        {
+          id: 'ai-6',
+          keywords: 'gmb, google business, maps, local, review',
+          reply: '**Google Business Profile (GMB) Setup** (**3–7 days**) optimizes your local Maps visibility, categories, services, branded visuals, posts, and 5-star review growth strategy.'
+        },
+        {
+          id: 'ai-7',
+          keywords: 'price, pricing, cost, budget, charge, quote, rate',
+          reply: 'Pricing depends on scope & features — custom websites start around **₹25K+**, apps/SaaS/CRM from **₹55K+**, and setup services like Search Console/GMB are tailored quickly. Tap the **🧮 Cost Estimator** button on the bottom-left for an instant estimate!'
+        },
+        {
+          id: 'ai-8',
+          keywords: 'contact, phone, call, whatsapp, email, talk, sunil, founder',
+          reply: 'You can reach **Sunil Prajapati** & the **Diziweb.pro** team directly via:\n• **WhatsApp / Call:** +91 94669 03690\n• **Email:** diziweb.ai@gmail.com\nOr simply type your phone/email here and we’ll save your callback request!'
+        },
+        {
+          id: 'ai-9',
+          keywords: 'time, timeline, delivery, days, how long',
+          reply: 'Typical timelines:\n• **GSC / Analytics:** 1–3 days\n• **GMB Optimization:** 3–7 days\n• **Branding:** 5–10 days\n• **Website / SEO Setup:** 7–14 days\n• **Admin Panel / SaaS / CRM:** 10–21+ days'
+        }
+      ],
+      chats: []
+    }
   };
 
   function clone(obj) {
@@ -250,7 +304,8 @@
         services: Array.isArray(parsed.services) ? parsed.services : clone(DEFAULT_STATE.services),
         portfolio: Array.isArray(parsed.portfolio) ? parsed.portfolio : clone(DEFAULT_STATE.portfolio),
         faqs: Array.isArray(parsed.faqs) ? parsed.faqs : clone(DEFAULT_STATE.faqs),
-        leads: Array.isArray(parsed.leads) ? parsed.leads : clone(DEFAULT_STATE.leads)
+        leads: Array.isArray(parsed.leads) ? parsed.leads : clone(DEFAULT_STATE.leads),
+        aiSupport: Object.assign({}, clone(DEFAULT_STATE.aiSupport), parsed.aiSupport || {})
       };
     } catch (e) {
       return clone(DEFAULT_STATE);

@@ -2765,6 +2765,68 @@ textarea.form-control {
   .hero-visual::before { animation: none !important; }
 }
 
+/* Process Steps — Premium Interactive Hover (Midnight Navy Flip + Gradient Sweep) */
+.process-step {
+  overflow: hidden;
+  cursor: default;
+  transition:
+    transform 0.35s var(--ease),
+    background 0.35s var(--ease),
+    border-color 0.35s var(--ease),
+    box-shadow 0.35s var(--ease);
+}
+
+.process-step::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #00b4ff 0%, #2563eb 52%, #7c3aed 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.38s var(--ease);
+}
+
+.process-step .step-num,
+.process-step h3,
+.process-step p {
+  transition: transform 0.32s var(--ease), color 0.32s var(--ease), opacity 0.32s var(--ease);
+}
+
+.process-step:hover {
+  transform: translateY(-10px);
+  background:
+    radial-gradient(circle at 85% 15%, rgba(0, 180, 255, 0.2), transparent 52%),
+    radial-gradient(circle at 15% 90%, rgba(124, 58, 237, 0.22), transparent 55%),
+    var(--navy-card);
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 24px 52px rgba(10, 22, 46, 0.28), 0 0 28px rgba(37, 99, 235, 0.22);
+}
+
+.process-step:hover::before {
+  transform: scaleX(1);
+}
+
+.process-step:hover .step-num {
+  opacity: 1;
+  transform: translateX(4px) scale(1.08);
+  background: linear-gradient(135deg, #38bdf8 0%, #60a5fa 50%, #c084fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.process-step:hover h3 {
+  color: #ffffff;
+  transform: translateX(3px);
+}
+
+.process-step:hover p {
+  color: #cbd5e1;
+}
+
 /* Reveal Animation */
 .reveal {
   opacity: 0;

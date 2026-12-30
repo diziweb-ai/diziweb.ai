@@ -16,6 +16,7 @@
 - [About Sunil Prajapati & Diziweb.pro](https://diziweb.pro/about.html): Founder profile, 4+ years full-stack experience, core specializations, and tech stack.
 - [All Services](https://diziweb.pro/services.html): Complete directory of software, web, mobile, AI, cloud, QA, and security services.
 - [Solutions & Portfolio](https://diziweb.pro/portfolio.html): Filterable original solution blueprints including SignFlow AI, OpsPulse, CampusBridge, DocuSense, VeloCart, and PassGrid.
+- [Industries We Serve](https://diziweb.pro/industries.html): Tailored software, web/mobile, AI automation, data, cloud, UX, and growth solutions across SaaS, FinTech, EdTech, E-Commerce, HealthTech, Logistics, Real Estate, and Event Tech.
 - [Contact Us](https://diziweb.pro/contact.html): Project inquiry form, email, phone, and WhatsApp consultation channels.
 
 ## Services — Launch & Growth

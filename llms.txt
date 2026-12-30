@@ -1,0 +1,45 @@
+# Diziweb.pro
+
+> Diziweb.pro is a full-stack custom software development, web & mobile app, SaaS, CRM/ERP, AI automation, cloud & DevOps agency founded by Sunil Prajapati (4+ years experience), serving startups, SMEs, and enterprises worldwide from India.
+
+## Quick Facts
+- Brand Name: Diziweb.pro
+- Website: https://diziweb.pro/
+- Founder: Sunil Prajapati (Full-Stack Custom Developer, 4+ Years Experience)
+- Core Stack: React, Next.js, Node.js, TypeScript, PostgreSQL, SQL, Flutter, Python, Cloud & DevOps
+- Email: diziweb.ai@gmail.com
+- Phone / WhatsApp: +91 94669 03690
+- Primary Markets: India & Remote Worldwide
+
+## Core Pages
+- [Home](https://diziweb.pro/): Overview of services, live domain availability checker, project cost estimator, 4-phase delivery process, and FAQs.
+- [About Sunil Prajapati & Diziweb.pro](https://diziweb.pro/about.html): Founder profile, 4+ years full-stack experience, core specializations, and tech stack.
+- [All Services](https://diziweb.pro/services.html): Complete directory of software, web, mobile, AI, cloud, QA, and security services.
+- [Solutions & Portfolio](https://diziweb.pro/portfolio.html): Filterable original solution blueprints including SignFlow AI, OpsPulse, CampusBridge, DocuSense, VeloCart, and PassGrid.
+- [Contact Us](https://diziweb.pro/contact.html): Project inquiry form, email, phone, and WhatsApp consultation channels.
+
+## Services — Development & Modernisation
+- [Product Development](https://diziweb.pro/service-product-development.html): MVP discovery, multi-tenant SaaS architecture, API-first cores, and full IP handover.
+- [Software Development](https://diziweb.pro/service-software-development.html): Custom CRM, ERP, GST billing, inventory, and internal workflow software.
+- [Application Modernization](https://diziweb.pro/service-application-modernization.html): Legacy app audits, phased re-architecture, UI refreshes, and zero-downtime migration.
+- [Web & Mobile Development](https://diziweb.pro/service-web-mobile-development.html): SEO-ready corporate websites, web portals, and cross-platform iOS & Android apps.
+- [Ecommerce Development](https://diziweb.pro/service-ecommerce-development.html): Custom & headless storefronts with UPI/card payments, GST invoices, and inventory dashboards.
+- [Experience Design](https://diziweb.pro/service-experience-design.html): UX research, interactive prototypes, WCAG AA design systems, and responsive UI.
+
+## Services — AI, Data & Cloud
+- [AI & Intelligent Automation](https://diziweb.pro/service-ai-automation.html): Private RAG knowledge assistants, workflow agents, document parsing, and lead triage automation.
+- [Data, BI & Analytics](https://diziweb.pro/service-data-bi-analytics.html): Real-time KPI dashboards, ETL data pipelines, role-based reporting, and GA4 setup.
+- [Cloud & DevOps](https://diziweb.pro/service-cloud-devops.html): Automated CI/CD, CDN/SSL hardening, uptime monitoring, backups, and cloud scaling.
+- [Enterprise Applications & Integrations](https://diziweb.pro/service-enterprise-integrations.html): REST APIs, webhooks, CRM/ERP/payment connectors, and WhatsApp/email automation.
+
+## Services — Quality, Security & Managed Services
+- [Quality Development](https://diziweb.pro/service-quality-development.html): Automated QA suites, cross-browser testing, API verification, and Core Web Vitals optimization.
+- [Cybersecurity & VAPT](https://diziweb.pro/service-cybersecurity-vapt.html): OWASP Top 10 audits, API/RBAC reviews, VAPT readiness reports, and security hardening.
+- [Managed Development Teams](https://diziweb.pro/service-managed-teams.html): Dedicated React, Next.js, Node.js, TypeScript, PostgreSQL, and Flutter developers on demand.
+- [Application Support & Maintenance](https://diziweb.pro/service-application-support.html): Proactive uptime monitoring, patches, bug fixes, backups, and ongoing enhancements.
+
+## Legal & Policies
+- [Privacy Policy](https://diziweb.pro/privacy-policy.html)
+- [Terms of Service](https://diziweb.pro/terms.html)
+- [Disclaimer](https://diziweb.pro/disclaimer.html)
+- [Cookie Policy](https://diziweb.pro/cookie-policy.html)

@@ -136,9 +136,10 @@
     });
   });
 
-  // 6. Portfolio Filter Buttons (with keyboard aria-pressed & accessible status)
+  // 6. Portfolio Filter Buttons (with keyboard aria-pressed, smooth transition & live count)
   const filterButtons = document.querySelectorAll('.filter-btn');
   const projectCards = document.querySelectorAll('.project-card');
+  const statusCountEl = document.getElementById('portfolioFilterStatus');
   if (filterButtons.length > 0 && projectCards.length > 0) {
     filterButtons.forEach((b) => {
       b.setAttribute('aria-pressed', String(b.classList.contains('active')));
@@ -153,11 +154,24 @@
         btn.classList.add('active');
         btn.setAttribute('aria-pressed', 'true');
 
+        let visibleCount = 0;
         projectCards.forEach((card) => {
           const categories = (card.getAttribute('data-category') || '').split(' ');
           const match = filter === 'all' || categories.includes(filter);
-          card.classList.toggle('hidden', !match);
+          if (match) {
+            card.classList.remove('hidden');
+            visibleCount++;
+            requestAnimationFrame(() => card.classList.remove('is-filtering'));
+          } else {
+            card.classList.add('is-filtering');
+            card.classList.add('hidden');
+          }
         });
+        if (statusCountEl) {
+          statusCountEl.textContent =
+            'Showing ' + visibleCount + ' solution concept' + (visibleCount === 1 ? '' : 's') +
+            (filter === 'all' ? ' across all categories.' : ' in ' + btn.textContent.trim() + '.');
+        }
       });
     });
   }

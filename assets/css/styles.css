@@ -2219,14 +2219,14 @@ textarea.form-control {
   top: var(--nav-height);
   left: 50%;
   transform: translateX(-50%) translateY(8px);
-  width: min(1040px, calc(100vw - 36px));
+  width: min(1180px, calc(100vw - 32px));
   background: rgba(255, 255, 255, 0.99);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid rgba(10, 22, 46, 0.1);
   border-radius: 22px;
   box-shadow: 0 28px 64px rgba(10, 22, 46, 0.18);
-  padding: 32px 36px 0;
+  padding: 30px 32px 0;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -2263,9 +2263,9 @@ textarea.form-control {
 
 .mega-grid {
   display: grid;
-  grid-template-columns: 1.08fr 1fr 1fr;
-  gap: 32px;
-  padding-bottom: 26px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  padding-bottom: 24px;
 }
 
 .mega-col h5 {

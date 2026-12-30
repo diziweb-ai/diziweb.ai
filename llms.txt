@@ -18,6 +18,14 @@
 - [Solutions & Portfolio](https://diziweb.pro/portfolio.html): Filterable original solution blueprints including SignFlow AI, OpsPulse, CampusBridge, DocuSense, VeloCart, and PassGrid.
 - [Contact Us](https://diziweb.pro/contact.html): Project inquiry form, email, phone, and WhatsApp consultation channels.
 
+## Services — Launch & Growth
+- [Website Design & Development](https://diziweb.pro/service-website-development.html): Custom, fast, mobile-first websites with animations, WhatsApp, domain setup, and lead forms.
+- [Custom Admin Panel & CRM](https://diziweb.pro/service-admin-panel-development.html): Live leads inbox, CRM pipeline, services/portfolio/FAQ CMS, CSV export, and cloud database sync.
+- [Branding & Logo Design](https://diziweb.pro/service-branding-identity.html): Custom logos, favicons, color palettes, typography, social kits, and branded mockups.
+- [SEO, AEO, GEO & SXO Setup](https://diziweb.pro/service-seo-aeo-geo-sxo.html): Google ranking, Featured Snippets, ChatGPT/Perplexity/Gemini llms.txt visibility, and UX conversion.
+- [Google Search Console & Analytics](https://diziweb.pro/service-google-search-console.html): Domain verification, XML sitemap submission, priority indexing, schema checks, and Bing setup.
+- [Google Business Profile (GMB) Setup](https://diziweb.pro/service-google-business-profile.html): Local Google Maps ranking, profile verification, keyworded services, posts, and review strategy.
+
 ## Services — Development & Modernisation
 - [Product Development](https://diziweb.pro/service-product-development.html): MVP discovery, multi-tenant SaaS architecture, API-first cores, and full IP handover.
 - [Software Development](https://diziweb.pro/service-software-development.html): Custom CRM, ERP, GST billing, inventory, and internal workflow software.

@@ -468,6 +468,17 @@
     mega.innerHTML =
       '<div class="mega-grid">' +
         '<div class="mega-col">' +
+          '<h5>Launch &amp; Growth</h5>' +
+          '<ul>' +
+            '<li><a href="service-website-development.html">Website Development</a></li>' +
+            '<li><a href="service-admin-panel-development.html">Admin Panel &amp; CRM</a></li>' +
+            '<li><a href="service-branding-identity.html">Branding &amp; Logo Design</a></li>' +
+            '<li><a href="service-seo-aeo-geo-sxo.html">SEO, AEO, GEO &amp; SXO</a></li>' +
+            '<li><a href="service-google-search-console.html">Google Search Console</a></li>' +
+            '<li><a href="service-google-business-profile.html">Google Business (GMB)</a></li>' +
+          '</ul>' +
+        '</div>' +
+        '<div class="mega-col">' +
           '<h5>Development &amp; Modernisation</h5>' +
           '<ul>' +
             '<li><a href="service-product-development.html">Product Development</a></li>' +
@@ -488,7 +499,7 @@
           '</ul>' +
         '</div>' +
         '<div class="mega-col">' +
-          '<h5>Quality, Security &amp; Managed Services</h5>' +
+          '<h5>Quality, Security &amp; Support</h5>' +
           '<ul>' +
             '<li><a href="service-quality-development.html">Quality Development</a></li>' +
             '<li><a href="service-cybersecurity-vapt.html">Cybersecurity &amp; VAPT</a></li>' +
@@ -552,6 +563,15 @@
     const panel = document.createElement('div');
     panel.className = 'mobile-svc-panel';
     panel.innerHTML =
+      '<div class="mobile-svc-group">' +
+        '<h6>Launch &amp; Growth</h6>' +
+        '<a href="service-website-development.html">Website Development</a>' +
+        '<a href="service-admin-panel-development.html">Admin Panel &amp; CRM</a>' +
+        '<a href="service-branding-identity.html">Branding &amp; Logo Design</a>' +
+        '<a href="service-seo-aeo-geo-sxo.html">SEO, AEO, GEO &amp; SXO</a>' +
+        '<a href="service-google-search-console.html">Google Search Console</a>' +
+        '<a href="service-google-business-profile.html">Google Business (GMB)</a>' +
+      '</div>' +
       '<div class="mobile-svc-group">' +
         '<h6>Development &amp; Modernisation</h6>' +
         '<a href="service-product-development.html">Product Development</a>' +

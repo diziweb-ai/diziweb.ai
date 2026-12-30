@@ -2628,6 +2628,116 @@ textarea.form-control {
   }
 }
 
+/* Dynamic Bold Hero Headline & Rotating Words */
+.hero-title-dynamic {
+  font-size: clamp(2.55rem, 4.9vw, 4.15rem);
+  font-weight: 800;
+  line-height: 1.07;
+  letter-spacing: -0.035em;
+  margin-bottom: 24px;
+}
+
+.hero-title-dynamic .hero-line {
+  display: block;
+}
+
+.hero-highlight {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+
+.hero-highlight::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: 4px;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(0, 180, 255, 0.28), rgba(124, 58, 237, 0.24));
+  z-index: -1;
+  transform-origin: left center;
+  animation: highlightSweep 0.9s var(--ease) 0.35s both;
+}
+
+@keyframes highlightSweep {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+.hero-rotator-line {
+  min-height: 1.2em;
+  margin-top: 2px;
+}
+
+.hero-rotator {
+  display: inline-block;
+  font-weight: 800;
+  transition: opacity 0.38s var(--ease), transform 0.38s var(--ease), filter 0.38s var(--ease);
+}
+
+.hero-rotator.is-swapping {
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(4px);
+}
+
+.hero-cursor {
+  display: inline-block;
+  margin-left: 3px;
+  font-weight: 400;
+  color: var(--accent-blue);
+  animation: cursorBlink 1.05s steps(2, start) infinite;
+}
+
+@keyframes cursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Frosted pill styling for hero trust badges */
+.hero-badges {
+  gap: 10px;
+}
+
+.hero-badges span {
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(10, 22, 46, 0.08);
+  box-shadow: 0 6px 16px rgba(10, 22, 46, 0.05);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--navy-card);
+  backdrop-filter: blur(8px);
+}
+
+/* Soft pulsing ambient glow behind hero visual */
+.hero-visual::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: calc(var(--radius-xl) + 12px);
+  background: radial-gradient(circle at 30% 25%, rgba(0, 180, 255, 0.24), transparent 55%),
+              radial-gradient(circle at 75% 80%, rgba(124, 58, 237, 0.22), transparent 55%);
+  filter: blur(22px);
+  z-index: -1;
+  animation: haloPulse 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes haloPulse {
+  0% { opacity: 0.75; transform: scale(0.98); }
+  100% { opacity: 1; transform: scale(1.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cursor { display: none; }
+  .hero-highlight::after,
+  .hero-visual::before { animation: none !important; }
+}
+
 /* Reveal Animation */
 .reveal {
   opacity: 0;

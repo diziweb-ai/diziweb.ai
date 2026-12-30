@@ -653,5 +653,21 @@
         });
       });
     }
+    // D) Dynamic Animated Hero Headline Rotator
+    const heroRotator = document.getElementById('heroRotator');
+    if (heroRotator) {
+      const phrases = (heroRotator.dataset.phrases || '').split('|').filter(Boolean);
+      if (phrases.length > 1) {
+        let pIdx = 0;
+        setInterval(() => {
+          heroRotator.classList.add('is-swapping');
+          setTimeout(() => {
+            pIdx = (pIdx + 1) % phrases.length;
+            heroRotator.textContent = phrases[pIdx];
+            heroRotator.classList.remove('is-swapping');
+          }, 360);
+        }, 2800);
+      }
+    }
   }
 })();

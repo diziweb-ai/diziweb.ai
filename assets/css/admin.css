@@ -91,7 +91,92 @@ button, input, select, textarea {
   text-align: center;
   color: var(--muted);
   font-size: 0.92rem;
-  margin-bottom: 24px;
+  margin-bottom: 14px;
+}
+
+.login-badge {
+  margin: 0 auto 22px;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.otp-step.hidden {
+  display: none;
+}
+
+.otp-meta {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: -4px 0 12px;
+}
+
+.otp-input {
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.6rem !important;
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  padding: 14px 12px !important;
+}
+
+.login-status {
+  display: none;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.login-error {
+  display: none;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.otp-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14px;
+  gap: 10px;
+}
+
+.otp-link-btn {
+  background: none;
+  border: none;
+  color: var(--blue);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 2px;
+}
+
+.otp-link-btn:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.otp-link-btn:disabled {
+  color: #94a3b8;
+  cursor: not-allowed;
 }
 
 .demo-hint {

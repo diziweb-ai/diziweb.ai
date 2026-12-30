@@ -6,13 +6,24 @@
 (function () {
   'use strict';
 
-  const AUTH_KEY = 'diziweb_admin_auth';
+  const AUTH_KEY = 'diziweb_admin_session';
   const store = window.DiziwebStore;
 
   const loginShell = document.getElementById('loginShell');
   const adminApp = document.getElementById('adminApp');
-  const loginForm = document.getElementById('loginForm');
+  const otpStepEmail = document.getElementById('otpStepEmail');
+  const otpStepCode = document.getElementById('otpStepCode');
+  const loginEmailInput = document.getElementById('loginEmail');
+  const otpInput = document.getElementById('otpInput');
+  const sendOtpBtn = document.getElementById('sendOtpBtn');
+  const verifyOtpBtn = document.getElementById('verifyOtpBtn');
+  const resendOtpBtn = document.getElementById('resendOtpBtn');
+  const changeEmailBtn = document.getElementById('changeEmailBtn');
+  const otpSentNote = document.getElementById('otpSentNote');
+  const loginStatus = document.getElementById('loginStatus');
   const loginError = document.getElementById('loginError');
+  const loginCodeStatus = document.getElementById('loginCodeStatus');
+  const loginCodeError = document.getElementById('loginCodeError');
   const sidebar = document.getElementById('sidebar');
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const pageTitle = document.getElementById('pageTitle');
@@ -60,39 +71,213 @@
     if (e.target === modalBackdrop) closeModal();
   });
 
-  // Auth Handling (persisted across tabs via localStorage until Sign Out)
-  function setAuthed(val) {
+  // Neon PostgreSQL Email OTP Authentication
+  let resendTimer = null;
+  let activeOtpEmail = 'diziweb.pro@gmail.com';
+
+  function setMsg(el, msg) {
+    if (!el) return;
+    if (msg) {
+      el.textContent = msg;
+      el.style.display = 'block';
+    } else {
+      el.textContent = '';
+      el.style.display = 'none';
+    }
+  }
+
+  function clearResendTimer() {
+    if (resendTimer) {
+      clearInterval(resendTimer);
+      resendTimer = null;
+    }
+  }
+
+  function startResendCooldown(seconds) {
+    clearResendTimer();
+    let left = seconds || 45;
+    if (!resendOtpBtn) return;
+    resendOtpBtn.disabled = true;
+    resendOtpBtn.textContent = `Resend OTP (${left}s)`;
+    resendTimer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearResendTimer();
+        resendOtpBtn.disabled = false;
+        resendOtpBtn.textContent = 'Resend OTP';
+      } else {
+        resendOtpBtn.textContent = `Resend OTP (${left}s)`;
+      }
+    }, 1000);
+  }
+
+  function setAuthed(val, token) {
     if (val) {
-      localStorage.setItem(AUTH_KEY, '1');
+      if (token) localStorage.setItem(AUTH_KEY, token);
       loginShell.classList.add('hidden');
       adminApp.classList.remove('hidden');
+      clearResendTimer();
       renderAll();
     } else {
       localStorage.removeItem(AUTH_KEY);
       adminApp.classList.add('hidden');
       loginShell.classList.remove('hidden');
+      otpStepCode.classList.add('hidden');
+      otpStepEmail.classList.remove('hidden');
+      if (otpInput) otpInput.value = '';
     }
   }
 
-  loginForm.addEventListener('submit', (e) => {
+  async function requestOtp(email, isResend) {
+    const statusTarget = isResend ? loginCodeStatus : loginStatus;
+    const errorTarget = isResend ? loginCodeError : loginError;
+    const btn = isResend ? resendOtpBtn : sendOtpBtn;
+
+    setMsg(loginError, '');
+    setMsg(loginStatus, '');
+    setMsg(loginCodeError, '');
+    setMsg(loginCodeStatus, '');
+
+    if (btn) btn.disabled = true;
+    const origLabel = btn ? btn.textContent : '';
+    if (btn) btn.textContent = isResend ? 'Sending...' : 'Sending OTP...';
+
+    try {
+      const resp = await fetch('/api/auth-send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.sent) {
+        throw new Error(data.error || 'Could not send OTP. Please check Neon & SMTP/Resend settings on Vercel.');
+      }
+
+      activeOtpEmail = email;
+      otpStepEmail.classList.add('hidden');
+      otpStepCode.classList.remove('hidden');
+      if (otpSentNote) {
+        otpSentNote.innerHTML = `6-digit OTP sent to <strong>${esc(email)}</strong>. Valid for 10 minutes (also check Spam/Promotions).`;
+      }
+      setMsg(loginCodeStatus, data.message || `6-digit OTP sent to ${email}.`);
+      startResendCooldown(45);
+      if (otpInput) {
+        otpInput.value = '';
+        otpInput.focus();
+      }
+    } catch (err) {
+      setMsg(errorTarget, err.message || 'Unable to reach /api/auth-send-otp. Deploy to Vercel with DATABASE_URL and SMTP/Resend env vars.');
+    } finally {
+      if (btn && (!isResend || !resendTimer)) {
+        btn.disabled = false;
+        btn.textContent = origLabel;
+      }
+    }
+  }
+
+  otpStepEmail.addEventListener('submit', (e) => {
     e.preventDefault();
-    const state = store.loadState();
-    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-    const pass = document.getElementById('loginPassword').value;
-    if (email === state.settings.adminEmail.toLowerCase() && pass === state.settings.adminPassword) {
-      loginError.style.display = 'none';
-      setAuthed(true);
-      showToast('Welcome back to Diziweb.pro Admin!');
-    } else {
-      loginError.textContent = 'Invalid email or password. Please try again.';
-      loginError.style.display = 'block';
+    const email = loginEmailInput.value.trim().toLowerCase();
+    if (!email) {
+      setMsg(loginError, 'Please enter the authorized admin email.');
+      return;
+    }
+    requestOtp(email, false);
+  });
+
+  if (resendOtpBtn) {
+    resendOtpBtn.addEventListener('click', () => {
+      if (resendOtpBtn.disabled) return;
+      requestOtp(activeOtpEmail || loginEmailInput.value.trim().toLowerCase(), true);
+    });
+  }
+
+  if (changeEmailBtn) {
+    changeEmailBtn.addEventListener('click', () => {
+      clearResendTimer();
+      setMsg(loginCodeError, '');
+      setMsg(loginCodeStatus, '');
+      otpStepCode.classList.add('hidden');
+      otpStepEmail.classList.remove('hidden');
+      sendOtpBtn.disabled = false;
+      sendOtpBtn.textContent = 'Send 6-Digit OTP →';
+      loginEmailInput.focus();
+    });
+  }
+
+  if (otpInput) {
+    otpInput.addEventListener('input', () => {
+      otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6);
+    });
+  }
+
+  otpStepCode.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    setMsg(loginCodeError, '');
+    setMsg(loginCodeStatus, '');
+
+    const otp = (otpInput.value || '').replace(/\D/g, '');
+    if (otp.length !== 6) {
+      setMsg(loginCodeError, 'Please enter the exact 6-digit OTP.');
+      return;
+    }
+
+    verifyOtpBtn.disabled = true;
+    verifyOtpBtn.textContent = 'Verifying...';
+
+    try {
+      const resp = await fetch('/api/auth-verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: activeOtpEmail, otp })
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || !data.authenticated) {
+        throw new Error(data.error || 'Invalid or expired OTP.');
+      }
+
+      setAuthed(true, data.token || '');
+      showToast('Signed in via Neon Email OTP!');
+    } catch (err) {
+      setMsg(loginCodeError, err.message || 'Verification failed. Please try again.');
+    } finally {
+      verifyOtpBtn.disabled = false;
+      verifyOtpBtn.textContent = 'Verify & Sign In';
     }
   });
 
-  document.getElementById('logoutBtn').addEventListener('click', () => {
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    const token = localStorage.getItem(AUTH_KEY) || '';
+    try {
+      await fetch('/api/auth-logout', {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+    } catch {
+      // ignore network errors on logout and clear local session
+    }
     setAuthed(false);
     showToast('Signed out safely.');
   });
+
+  async function checkExistingSession() {
+    const token = localStorage.getItem(AUTH_KEY) || '';
+    try {
+      const resp = await fetch('/api/auth-check', {
+        method: 'GET',
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && data.authenticated) {
+        setAuthed(true);
+        return;
+      }
+      if (token) localStorage.removeItem(AUTH_KEY);
+    } catch {
+      // API not reachable (e.g. local static preview without Vercel serverless)
+    }
+    setAuthed(false);
+  }
 
   // Tabs Navigation
   const tabTitles = {
@@ -763,17 +948,19 @@
 
   // Listen for live updates & cross-tab sign-out/sign-in sync
   window.addEventListener('storage', (e) => {
-    if (e.key === store.STORAGE_KEY && localStorage.getItem(AUTH_KEY) === '1') {
+    if (e.key === store.STORAGE_KEY && localStorage.getItem(AUTH_KEY)) {
       renderAll();
       showToast('Live update received!');
     }
     if (e.key === AUTH_KEY) {
-      setAuthed(e.newValue === '1');
+      if (e.newValue) {
+        setAuthed(true);
+      } else {
+        setAuthed(false);
+      }
     }
   });
 
-  // Init
-  if (localStorage.getItem(AUTH_KEY) === '1') {
-    setAuthed(true);
-  }
+  // Init: verify live Neon session
+  checkExistingSession();
 })();

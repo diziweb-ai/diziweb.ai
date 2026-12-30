@@ -2,8 +2,9 @@
   "name": "diziweb-ai-website",
   "version": "1.0.0",
   "private": true,
-  "description": "Diziweb.ai website with Neon PostgreSQL serverless backend",
+  "description": "Diziweb.pro website with Neon PostgreSQL serverless backend and Email OTP Admin Auth",
   "dependencies": {
+    "nodemailer": "^6.9.16",
     "pg": "^8.13.1"
   }
 }

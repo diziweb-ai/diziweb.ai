@@ -20,19 +20,35 @@
         <img src="assets/images/logo-mark.png" alt="Diziweb.pro logo" />
         <span>Diziweb<span class="ai-tag">.pro</span></span>
       </div>
-      <p class="login-sub">Admin Control Center — Manage Leads, Services, Portfolio &amp; Site Settings</p>
+      <p class="login-sub">Admin Control Center — Passwordless Email OTP Authentication</p>
+      <div class="login-badge">Secured by Neon PostgreSQL &amp; 6-Digit Email OTP</div>
 
-      <form id="loginForm">
+      <!-- Step 1: Request OTP -->
+      <form id="otpStepEmail" class="otp-step">
         <div class="field">
-          <label for="loginEmail">Admin Email</label>
-          <input id="loginEmail" type="email" class="input" placeholder="admin@diziweb.pro" required />
+          <label for="loginEmail">Authorized Admin Email</label>
+          <input id="loginEmail" type="email" class="input" value="diziweb.pro@gmail.com" placeholder="diziweb.pro@gmail.com" autocomplete="email" required />
         </div>
+        <p class="otp-meta">A one-time 6-digit login code will be emailed to <strong>diziweb.pro@gmail.com</strong>. Valid for 10 minutes.</p>
+        <p id="loginStatus" class="login-status" role="status" aria-live="polite"></p>
+        <p id="loginError" class="login-error" role="alert" aria-live="assertive"></p>
+        <button id="sendOtpBtn" type="submit" class="btn btn-primary" style="width:100%;padding:12px;">Send 6-Digit OTP →</button>
+      </form>
+
+      <!-- Step 2: Verify OTP -->
+      <form id="otpStepCode" class="otp-step hidden">
         <div class="field">
-          <label for="loginPassword">Password</label>
-          <input id="loginPassword" type="password" class="input" placeholder="Enter password" required />
+          <label for="otpInput">Enter 6-Digit OTP</label>
+          <input id="otpInput" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" class="input otp-input" placeholder="000000" autocomplete="one-time-code" required />
         </div>
-        <p id="loginError" style="color:#dc2626;font-size:0.84rem;margin-bottom:12px;display:none;"></p>
-        <button type="submit" class="btn btn-primary" style="width:100%;padding:12px;">Sign In to Admin Panel</button>
+        <p id="otpSentNote" class="otp-meta">Check the inbox of <strong>diziweb.pro@gmail.com</strong> (including Spam/Promotions).</p>
+        <p id="loginCodeStatus" class="login-status" role="status" aria-live="polite"></p>
+        <p id="loginCodeError" class="login-error" role="alert" aria-live="assertive"></p>
+        <button id="verifyOtpBtn" type="submit" class="btn btn-primary" style="width:100%;padding:12px;">Verify &amp; Sign In</button>
+        <div class="otp-actions">
+          <button id="resendOtpBtn" type="button" class="otp-link-btn" disabled>Resend OTP (45s)</button>
+          <button id="changeEmailBtn" type="button" class="otp-link-btn">Change Email</button>
+        </div>
       </form>
 
       <p style="text-align:center;margin-top:18px;font-size:0.85rem;">

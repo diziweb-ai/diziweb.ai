@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Diziweb.ai — Unified Local CMS & Leads Data Store
+   Diziweb.pro — Unified Local CMS & Leads Data Store
    Powers live Contact Form -> Admin Inbox, Services, Portfolio, FAQs & Settings.
    NOTE: Uses browser localStorage for instant zero-backend operation on static
    hosting or localhost. For multi-device production sync, swap the read/write
@@ -9,20 +9,20 @@
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'diziweb_cms_state_v2';
+  const STORAGE_KEY = 'diziweb_cms_state_v3';
 
   const DEFAULT_STATE = {
     settings: {
-      brandName: 'Diziweb.ai',
+      brandName: 'Diziweb.pro',
       email: 'diziweb.ai@gmail.com',
       phone: '+91 94669 03690',
       whatsapp: '919466903690',
-      handle: '@diziweb.ai',
+      handle: '@diziweb.pro',
       location: 'India · Remote Worldwide',
       announcementEnabled: true,
       announcementText: '🚀 Book a Free Website, SaaS or AI Consultation — Get Your Custom Roadmap in 24 Hours!',
       announcementLink: 'contact.html',
-      adminEmail: 'admin@diziweb.ai',
+      adminEmail: 'admin@diziweb.pro',
       adminPassword: 'Diziweb@2026'
     },
     services: [
@@ -170,7 +170,7 @@
     faqs: [
       {
         id: 'faq-1',
-        question: 'What core services does Diziweb.ai provide?',
+        question: 'What core services does Diziweb.pro provide?',
         answer: 'We offer end-to-end product and software development, responsive web and mobile app development, AI and workflow automation, data and BI dashboards, cloud and DevOps infrastructure, QA and security reviews, UI/UX design, and B2B digital growth services.'
       },
       {
@@ -180,12 +180,12 @@
       },
       {
         id: 'faq-3',
-        question: 'Can Diziweb.ai modernize our existing website or software platform?',
+        question: 'Can Diziweb.pro modernize our existing website or software platform?',
         answer: 'Yes. We perform architecture and Core Web Vitals audits, upgrade legacy frontends and APIs, migrate workloads safely to modern cloud setups, and improve conversion rates while preserving your SEO equity.'
       },
       {
         id: 'faq-4',
-        question: 'How do we start a project with Diziweb.ai?',
+        question: 'How do we start a project with Diziweb.pro?',
         answer: 'Reach out through our Contact page, use the Cost Estimator, or write to diziweb.ai@gmail.com with a brief outline of your goals. We will respond with a tailored discovery agenda, timeline estimate, and recommended architecture approach.'
       }
     ],

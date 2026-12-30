@@ -1,6 +1,6 @@
-# Diziweb.ai
+# Diziweb.pro
 
-Official website for **Diziweb.ai** — Custom Web & Mobile Development, SaaS Platforms, CRM/ERP Systems, AI Automation, Cloud & DevOps, and Digital Solutions.
+Official website for **Diziweb.pro** — Custom Web & Mobile Development, SaaS Platforms, CRM/ERP Systems, AI Automation, Cloud & DevOps, and Digital Solutions.
 
 ## Features
 - Responsive Sky-Blue + Midnight Navy theme with animated floating glass bubbles

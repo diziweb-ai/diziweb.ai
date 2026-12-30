@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Diziweb.ai — Shared Frontend Interactivity
+   Diziweb.pro — Shared Frontend Interactivity
    Accessible, lightweight, zero external dependencies.
    ========================================================================== */
 
@@ -306,7 +306,7 @@
         '🧮 <span class="fab-label">Cost Estimator</span>' +
       '</button>' +
       (s.whatsapp
-        ? '<a href="https://wa.me/' + s.whatsapp.replace(/\D/g, '') + '?text=Hi%20Diziweb.ai!%20I%20want%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" class="fab-btn fab-whatsapp" aria-label="Chat on WhatsApp">' +
+        ? '<a href="https://wa.me/' + s.whatsapp.replace(/\D/g, '') + '?text=Hi%20Diziweb.pro!%20I%20want%20to%20discuss%20a%20project." target="_blank" rel="noopener noreferrer" class="fab-btn fab-whatsapp" aria-label="Chat on WhatsApp">' +
           '💬 <span class="fab-label">WhatsApp</span></a>'
         : '');
     document.body.appendChild(fabStack);

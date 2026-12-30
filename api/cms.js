@@ -40,11 +40,11 @@ module.exports = async function handler(req, res) {
                updated_at=NOW()
            WHERE id=1`,
           [
-            s.brandName || 'Diziweb.ai',
+            s.brandName || 'Diziweb.pro',
             s.email || 'diziweb.ai@gmail.com',
             s.phone || '+91 94669 03690',
             s.whatsapp || '919466903690',
-            s.handle || '@diziweb.ai',
+            s.handle || '@diziweb.pro',
             s.location || 'India · Remote Worldwide',
             Boolean(s.announcementEnabled),
             s.announcementText || '',

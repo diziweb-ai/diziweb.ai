@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Diziweb.ai — Admin Control Center JavaScript
+   Diziweb.pro — Admin Control Center JavaScript
    Full CRUD for Leads, Services, Portfolio, FAQs, Settings + CSV/JSON Backup.
    ========================================================================== */
 
@@ -82,7 +82,7 @@
     if (email === state.settings.adminEmail.toLowerCase() && pass === state.settings.adminPassword) {
       loginError.style.display = 'none';
       setAuthed(true);
-      showToast('Welcome back to Diziweb.ai Admin!');
+      showToast('Welcome back to Diziweb.pro Admin!');
     } else {
       loginError.textContent = 'Invalid email or password. Use the default credentials shown below.';
       loginError.style.display = 'block';
@@ -252,7 +252,7 @@
             </div>
             <div style="display:flex;gap:10px;">
               <button type="submit" class="btn btn-primary btn-sm">Save Note</button>
-              <a href="mailto:${esc(l.email)}?subject=Re:%20Your%20Diziweb.ai%20Inquiry" class="btn btn-outline btn-sm">Reply via Email</a>
+              <a href="mailto:${esc(l.email)}?subject=Re:%20Your%20Diziweb.pro%20Inquiry" class="btn btn-outline btn-sm">Reply via Email</a>
             </div>
           </form>
         `);

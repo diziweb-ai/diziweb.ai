@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Diziweb.ai — Live Domain Availability Checker
+   Diziweb.pro — Live Domain Availability Checker
    Uses public ICANN RDAP (rdap.org) with Google DNS-over-HTTPS fallback.
    Zero API keys required; integrates directly with Diziweb Admin Leads Inbox.
    ========================================================================== */
@@ -106,7 +106,7 @@
       b.addEventListener('click', () => {
         const domain = b.getAttribute('data-claim-domain');
         if (window.DiziwebStore) {
-          const email = prompt('Enter your email or WhatsApp number to reserve ' + domain + ' with a Diziweb.ai website package:');
+          const email = prompt('Enter your email or WhatsApp number to reserve ' + domain + ' with a Diziweb.pro website package:');
           if (email && email.trim()) {
             const rec = window.DiziwebStore.addLead({
               name: 'Domain Inquiry',
